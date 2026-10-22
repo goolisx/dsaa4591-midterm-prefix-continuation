@@ -22,6 +22,7 @@ from fyp_pilot.runner import (DECISION_TOOL, DELEGATION_INSTRUCTION,
     EXECUTOR_INSTRUCTION, JUDGE_INSTRUCTION, _assistant_payload)
 
 DESIGN = "public-request-on-demand-v1"
+CONTROLLED_ACTIVATION_STRATEGY = "named-tool-candidates-first-actor-v3"
 PUBLIC_POLICY = (
     "Follow the original public conversation and tool definitions. The exact ordered "
     "source_messages, including original system instructions, are in observation. "
@@ -36,6 +37,27 @@ def digest(value):
 def require(value, code):
     if not value:
         raise ProtocolError(code, code)
+
+
+def decision_tool(state, *, tool_candidates_only=False):
+    """Restrict only the controlled wiring diagnostic, using every public tool."""
+    tool = deepcopy(DECISION_TOOL)
+    if tool_candidates_only:
+        candidates = tool["function"]["parameters"]["properties"]["candidates"]
+        candidates["items"] = next(item for item in candidates["items"]["oneOf"]
+                                   if item["properties"]["kind"].get("const") == "tool")
+        candidates["items"]["properties"]["tool_name"]["enum"] = list(state.tools_by_name)
+        tool["function"]["description"] = (
+            "Controlled TOOL-CHAIN wiring diagnostic only: propose 2 to 5 single public tool invocations. "
+            "Every candidate must have kind=tool and an exact public tool_name. "
+            "No message candidates. Use only known public facts and omit unknown argument values.")
+    return tool
+
+
+def validate_candidate_scope(decision, *, tool_candidates_only=False):
+    require(not tool_candidates_only or all(candidate.kind == "tool" for candidate in decision.candidates),
+            "controlled_tool_candidate_scope_violation")
+    return decision
 
 
 def public_state(request, case_id, ordinal):
@@ -156,6 +178,7 @@ class OnDemandProcessor:
     def summary(self):
         return deepcopy(dict(self.stats, design=DESIGN, mode=self.mode,
             controlled_first_delegation=self.controlled, elapsed_seconds=self.clock() - self.started,
+            controlled_activation_strategy=CONTROLLED_ACTIVATION_STRATEGY if self.controlled else None,
             max_total_calls=self.max_total_calls, max_local_calls=self.max_local_calls,
             max_judge_calls=self.max_judge_calls, max_output_tokens=self.cap,
             common_input_cap=self.input_cap, max_model_len=self.max_model_len,
@@ -281,12 +304,14 @@ class OnDemandProcessor:
         require(isinstance(value, dict) and set(value) == {"choice_id"}, "invalid_choice")
         return value["choice_id"]
 
-    def _delegate(self, raw, state):
+    def _delegate(self, raw, state, *, tool_candidates_only=False):
         value = json.loads(raw) if isinstance(raw, str) else raw
-        decision = parse_decision_request(value, state)
+        decision = validate_candidate_scope(parse_decision_request(value, state),
+                                            tool_candidates_only=tool_candidates_only)
         self.stats["delegations_requested"] += 1
         self._emit("processor_delegation_requested", {"state_id": state.state_id,
             "payload_hash": decision.payload_hash, "controlled": self.controlled and self.stats["outer_requests"] == 1,
+            "candidate_scope": "all_public_tools_only" if tool_candidates_only else "tools_and_messages",
             "decision_payload": json.loads(decision.payload_json)})
         session = DelegationSession(decision, _ForwardTrace(self._emit, self.clock))
         while True:
@@ -294,13 +319,17 @@ class OnDemandProcessor:
             if choice == ReservedChoice.NONE_SUITABLE:
                 request = {"messages": [{"role": "system", "content":
                     "Rebuild 2 to 5 distinct candidate intentions once for the SAME complete state. "
-                    "Return exactly one decision_request tool call. No business action."},
+                    "Return exactly one decision_request tool call. No business action. "
+                    + ("This controlled TOOL-CHAIN diagnostic requires every candidate kind=tool with a public tool_name; no message candidates."
+                       if tool_candidates_only else "")},
                     {"role": "user", "content": session.request.payload_json}],
-                    "tools": [deepcopy(DECISION_TOOL)], "max_output_tokens": self.cap, "seed": self.seed}
+                    "tools": [decision_tool(state, tool_candidates_only=tool_candidates_only)],
+                    "max_output_tokens": self.cap, "seed": self.seed}
                 kind, raw = self._action(self._call("candidate_rebuild", request))
                 require(kind == "decision_request", "invalid_rebuild")
                 value = json.loads(raw) if isinstance(raw, str) else raw
-                session.rebuild(parse_decision_request(value, state))
+                session.rebuild(validate_candidate_scope(parse_decision_request(value, state),
+                                                        tool_candidates_only=tool_candidates_only))
                 continue
             information = choice == ReservedChoice.NEED_MORE_INFORMATION
             tools = [] if information or session.selection.kind == "message" else [
@@ -352,16 +381,27 @@ class OnDemandProcessor:
             instruction += f" Current state_id: {state.state_id}. Public evidence IDs: {canonical_json(sorted(state.evidence_ids))}."
             instruction += " mNNNN refers to the original message's zero-based position; observation contains the exact ordered source messages."
             if controlled:
-                instruction += (" This is a controlled wiring test, excluded from natural-trigger and benefit metrics. "
-                    "Your FIRST response MUST be one decision_request with 2 to 5 real plausible candidates; do not act directly.")
+                instruction += (" This is a controlled TOOL-CHAIN wiring diagnostic, excluded from natural-trigger and benefit metrics. "
+                    "Your FIRST response MUST be one decision_request with 2 to 5 real plausible TOOL candidates; "
+                    "every candidate must have kind=tool and a tool_name from the complete public tool list. "
+                    "Do not propose message candidates or act directly.")
             actor = deepcopy(request)
             actor["messages"] = [{"role": "system", "content": instruction}] + actor["messages"]
-            actor["tools"] += [deepcopy(DECISION_TOOL)] if enabled else []
+            actor["tools"] += [decision_tool(state, tool_candidates_only=controlled)] if enabled else []
+            if controlled:
+                actor["tool_choice"] = {"type": "function", "function": {"name": "decision_request"}}
+                self._emit("processor_controlled_activation", {
+                    "strategy": CONTROLLED_ACTIVATION_STRATEGY, "outer_ordinal": ordinal,
+                    "candidate_scope": {"allowed_kinds": ["tool"], "tool_names": list(state.tools_by_name),
+                                        "task_specific_filtering": False},
+                    "tool_choice": actor["tool_choice"], "actor_request_sha256": digest(actor),
+                    "original_public_request_sha256": digest(request),
+                    "synthetic_candidates_or_actions": False, "included_in_benefit_metrics": False})
             response = self._call("actor", actor)
             kind, action = self._action(response)
             if kind == "decision_request":
                 require(enabled, "unauthorized_delegation")
-                response = self._delegate(action, state)
+                response = self._delegate(action, state, tool_candidates_only=controlled)
             else:
                 require(not controlled, "controlled_delegation_missing")
                 for item in action if kind == "actions" else [action]:

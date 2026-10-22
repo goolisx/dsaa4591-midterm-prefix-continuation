@@ -31,6 +31,8 @@ PROFILES = {
           "temperature": 0.7, "top_p": 0.8, "top_k": 20},
 }
 MAX_RESPONSE_BYTES = 16 * 1024 * 1024
+NAMED_TOOL_CHOICE_MODELS = frozenset({"Qwen/Qwen3.5-4B", "Qwen/Qwen3.5-9B"})
+NAMED_TOOL_CHOICE_TOKENIZATION = "same-template-named-choice-decoding-only-v1"
 
 
 def _json(value) -> bytes:
@@ -128,6 +130,37 @@ class LocalClient:
                 retryable=status in {408, 429, 500, 502, 503, 504}, provider_metadata=meta)
         return {"body": parsed, "metadata": meta}
 
+    def _tool_choice(self, request: dict, tools):
+        """Validate an optional selector without modifying the visible tool list."""
+        if "tool_choice" not in request:
+            return None
+        choice = request["tool_choice"]
+        if choice == "auto":
+            if not tools:
+                raise ValueError("tool_choice requires a nonempty tools list")
+            return choice
+        if not (isinstance(choice, dict) and set(choice) == {"type", "function"}
+                and choice.get("type") == "function" and isinstance(choice.get("function"), dict)
+                and set(choice["function"]) == {"name"}
+                and isinstance(choice["function"]["name"], str) and choice["function"]["name"].strip()):
+            raise ValueError("tool_choice must be auto or an exact named function selector")
+        if self.model not in NAMED_TOOL_CHOICE_MODELS:
+            raise ValueError("Named tool_choice template policy is unverified for this model")
+        name = choice["function"]["name"]
+        matches = sum(isinstance(tool, dict) and tool.get("type") == "function"
+                      and isinstance(tool.get("function"), dict)
+                      and tool["function"].get("name") == name for tool in tools or [])
+        if matches != 1:
+            raise ValueError("Named tool_choice must select exactly one defined tool")
+        return deepcopy(choice)
+
+    @staticmethod
+    def _token_cache_key(payload, request):
+        # The selector is not a tokenizer field. Keep explicit selectors distinct
+        # in the cache even though the verified Qwen template is unchanged.
+        return _hash({"template_payload": payload, "tool_choice": request["tool_choice"]}
+                     if "tool_choice" in request else payload)
+
     def _template_payload(self, request: dict) -> dict:
         messages, tools = request.get("messages"), request.get("tools")
         if not isinstance(messages, list) or not messages or (tools is not None and not isinstance(tools, list)):
@@ -144,6 +177,11 @@ class LocalClient:
             "add_generation_prompt": True, "continue_final_message": False, "add_special_tokens": False}
         if tools:
             payload["tools"] = deepcopy(tools)
+        self._tool_choice(request, tools)
+        # vLLM 0.32 TokenizeChatRequest has no tool_choice field. For the pinned
+        # Qwen3.5 template, named choice affects constrained decoding only: keep
+        # the complete messages/tools and exact template kwargs unchanged here.
+        # generate() still rejects any measured/actual prompt-token mismatch.
         return payload
 
     def count_tokens(self, request: dict) -> int:
@@ -160,7 +198,13 @@ class LocalClient:
             raise LocalClientError("invalid_tokenize_result", generated_tokens=0, provider_metadata=result["metadata"])
         if "tokens" in body and (not isinstance(body["tokens"], list) or len(body["tokens"]) != count):
             raise LocalClientError("invalid_tokenize_token_count", generated_tokens=0, provider_metadata=result["metadata"])
-        key = _hash(payload)
+        key = self._token_cache_key(payload, request)
+        if isinstance(request.get("tool_choice"), dict):
+            self._emit("local_named_tool_choice_tokenization", {
+                "strategy": NAMED_TOOL_CHOICE_TOKENIZATION, "model": self.model,
+                "requested_tool_choice": request["tool_choice"], "tokenize_tool_choice_field_sent": False,
+                "tokenizer_payload_sha256": _hash(payload), "cache_identity_sha256": key,
+                "measured_input_tokens": count, "strict_actual_prompt_count_check": True})
         with self._cache_lock:
             self._token_cache[key] = (count, maximum)
             self._token_cache.move_to_end(key)
@@ -170,7 +214,7 @@ class LocalClient:
 
     def generate(self, request: dict) -> dict:
         payload = self._template_payload(request)
-        key = _hash(payload)
+        key = self._token_cache_key(payload, request)
         with self._cache_lock:
             measured = self._token_cache.get(key)
         if measured is None:
@@ -198,7 +242,7 @@ class LocalClient:
                 raise ValueError("seed must be an integer")
             payload["seed"] = request["seed"]
         if payload.get("tools"):
-            payload["tool_choice"] = "auto"
+            payload["tool_choice"] = self._tool_choice(request, request.get("tools")) or "auto"
         # Do not force parallel_tool_calls=False or inject private reasoning.
         result = self._post("/v1/chat/completions", payload)
         body, metadata = result["body"], result["metadata"]
@@ -207,6 +251,10 @@ class LocalClient:
             response_id=body.get("id"), system_fingerprint=body.get("system_fingerprint"),
             profile=self.profile, measured_input_tokens=count, authorized_output_tokens=output_cap,
             generation_dispatched=True, raw_response_sha256=_hash(body))
+        if isinstance(request.get("tool_choice"), dict):
+            metadata.update(requested_tool_choice=deepcopy(request["tool_choice"]),
+                tool_choice_tokenization_strategy=NAMED_TOOL_CHOICE_TOKENIZATION,
+                tokenize_tool_choice_field_sent=False, strict_actual_prompt_count_check=True)
 
         def fail(code):
             generated = usage.get("completion_tokens") if isinstance(usage, dict) else None
