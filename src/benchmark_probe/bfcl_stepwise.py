@@ -1,7 +1,9 @@
 """Bounded BFCL single-case acceptance for every-step routing and proposals.
 
 This independent protocol never mutates the historical on-demand entry. Only
-multi_turn_base_44, the pinned 4B service, and serial execution are supported.
+the pinned 4B service and serial execution are supported; case44 is the default.
+An explicit --case-id multi_turn_base_110 opts RF into the separate argument
+repair diagnostic; the default historical case remains 44.
 Official references are read after generation. Technical acceptance and the
 official task result are recorded separately; a score of zero is still scored.
 """
@@ -28,6 +30,8 @@ index_artifacts = prior.index_artifacts
 MODEL, MODEL_REVISION, CASE_ID = prior.MODEL, prior.MODEL_REVISION, prior.CASE_ID
 PROTOCOL = "bfcl-stepwise-single-case-v1"
 REBUILD_POLICIES = ("outcome-only-v1", "rejected-pool-v2")
+ZERO_ARGUMENT_POLICIES = ("model-fill", "bfcl-empty-v1")
+ZERO_ARGUMENT_EXPERIMENT_ID = "exp-20261023-zero-argument-repair"
 EXPERIMENT_ID = "exp-20261022-agent-design-matrix"
 MODES = ("rf_self", "rf_jev", "ready_self", "ready_jev")
 LIMITS = {"max_outer_requests": 32, "max_total_calls": 128,
@@ -61,20 +65,25 @@ def source_hashes(upstream):
 
 
 def make_plan(upstream, *, mode, service_manifest, seed=0,
-              candidate_rebuild_feedback="outcome-only-v1"):
+              candidate_rebuild_feedback="outcome-only-v1", zero_argument_policy="model-fill", case_id=CASE_ID):
     old.verify_upstream(upstream)
     require(mode in MODES, "unsupported_stepwise_mode")
     require(type(seed) is int and 0 <= seed < 2 ** 31, "invalid_seed")
     require(candidate_rebuild_feedback in REBUILD_POLICIES and
             (candidate_rebuild_feedback == "outcome-only-v1" or mode.startswith("ready_")),
             "invalid_candidate_rebuild_feedback")
+    require(zero_argument_policy in ZERO_ARGUMENT_POLICIES and
+            (zero_argument_policy == "model-fill" or mode.startswith("rf_")),
+            "invalid_zero_argument_policy")
+    require(case_id == CASE_ID or (case_id == "multi_turn_base_110" and mode.startswith("rf_")),
+            "unsupported_stepwise_case")
     entries = old.rows(old.root_path(upstream) / f"bfcl_eval/data/BFCL_v4_{old.CATEGORY}.json")
-    require(len(entries) == 200 and sum(e.get("id") == CASE_ID for e in entries) == 1,
+    require(len(entries) == 200 and sum(e.get("id") == case_id for e in entries) == 1,
             "fixed_task_population_changed")
-    return {"protocol": PROTOCOL if candidate_rebuild_feedback == "outcome-only-v1" else "bfcl-stepwise-single-case-v2",
+    plan = {"protocol": PROTOCOL if candidate_rebuild_feedback == "outcome-only-v1" else "bfcl-stepwise-single-case-v2",
             "experiment_id": EXPERIMENT_ID, "benchmark": "bfcl",
             "upstream_commit": old.COMMIT, "category": old.CATEGORY,
-            "selection": "fixed-single-case-acceptance", "ids": [CASE_ID], "planned": 1,
+            "selection": "fixed-single-case-acceptance", "ids": [case_id], "planned": 1,
             "mode": mode, "model": MODEL, "model_revision": MODEL_REVISION,
             "tokenizer_revision": MODEL_REVISION, "profile": "N",
             "sampling": {**old.SAMPLING, "seed": seed}, "base_url": "http://127.0.0.1:8000",
@@ -85,27 +94,40 @@ def make_plan(upstream, *, mode, service_manifest, seed=0,
             "official_cli_reproduction": False, "model_card_score_reproduction": False,
             "single_case_only": True, "global_gate_authorized": False,
             "latency_scope": "serial_requires_exclusive_service"}
+    if case_id != CASE_ID or zero_argument_policy != "model-fill":
+        plan.update(protocol="bfcl-stepwise-argument-repair-single-case-v1",
+                    experiment_id=ZERO_ARGUMENT_EXPERIMENT_ID,
+                    selection="fixed-argument-repair-diagnostic")
+    if zero_argument_policy != "model-fill":
+        plan["condition"] = "every-step-fixed-menu-zero-arguments"
+        plan["method"].update(zero_argument_policy=zero_argument_policy,
+            rf_executor="program_empty_arguments_for_explicit_bfcl_empty_signature_else_original_fill")
+    return plan
 
 
 def validate_plan(plan, upstream, service_manifest):
     require(isinstance(plan, dict), "plan_not_object")
+    require(isinstance(plan.get("ids"), list) and len(plan["ids"]) == 1, "invalid_stepwise_case_ids")
     expected = make_plan(upstream, mode=plan.get("mode"), service_manifest=service_manifest,
                          seed=plan.get("sampling", {}).get("seed"),
-                         candidate_rebuild_feedback=plan.get("method", {}).get("candidate_rebuild_feedback"))
+                         candidate_rebuild_feedback=plan.get("method", {}).get("candidate_rebuild_feedback"),
+                         zero_argument_policy=plan.get("method", {}).get("zero_argument_policy", "model-fill"),
+                         case_id=plan["ids"][0])
     require(plan == expected, "frozen_stepwise_plan_source_service_mismatch")
 
 
 def prepare(upstream, output, *, mode, service_manifest, seed=0,
-            candidate_rebuild_feedback="outcome-only-v1"):
+            candidate_rebuild_feedback="outcome-only-v1", zero_argument_policy="model-fill", case_id=CASE_ID):
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
     plan = make_plan(upstream, mode=mode, service_manifest=service_manifest, seed=seed,
-                     candidate_rebuild_feedback=candidate_rebuild_feedback)
+                     candidate_rebuild_feedback=candidate_rebuild_feedback, zero_argument_policy=zero_argument_policy,
+                     case_id=case_id)
     output.parent.mkdir(parents=True, exist_ok=True)
     old.save(output, plan)
     return {"plan": str(output), "sha256": old.digest(output.read_bytes()), "planned": 1,
-            "case_id": CASE_ID, "mode": mode, "condition": plan["condition"], "network_calls": 0}
+            "case_id": case_id, "mode": mode, "condition": plan["condition"], "network_calls": 0}
 
 
 def read_plan(upstream, plan_path, expected_hash, service_manifest):
@@ -184,19 +206,20 @@ def make_handler(upstream, scratch, processor, record, plan, clock=time.monotoni
 
 
 def _summary(plan):
-    return {"protocol": plan["protocol"], "experiment_id": EXPERIMENT_ID, "id": CASE_ID,
+    return {"protocol": plan["protocol"], "experiment_id": plan["experiment_id"], "id": plan["ids"][0],
             "mode": plan["mode"], "model": MODEL, "condition": plan["condition"],
             "candidate_rebuild_feedback": plan["method"]["candidate_rebuild_feedback"],
             "status": "started", "official_valid": None, "official_scored": False,
             "full_agent_run_completed": False, "technical_gate_passed": False,
-            "statistical_benefit_established": False, "single_case_only": True,
+            "statistical_benefit_established": False, "single_case_only": plan.get("single_case_only", True),
             "global_gate_authorized": False, "planned": 1, "retries": 0, "started_at": utc()}
 
 
 class Evidence:
     """Bind validated public actions to returned messages and official feedback."""
-    def __init__(self, mode):
+    def __init__(self, mode, *, zero_argument_policy="model-fill"):
         self.mode, self.outer = mode, -1
+        self.zero_argument_policy = zero_argument_policy
         self.requests, self.validated, self.responses, self.feedback = {}, {}, {}, {}
         self.issues = []
 
@@ -259,6 +282,7 @@ class Evidence:
         if not expected or set(self.requests) != expected or set(self.responses) != expected or set(self.validated) != expected:
             issues.append("incomplete_boundary_action_evidence")
         tool_actions = set()
+        zero_actions = 0
         expected_source = "model_fill" if self.mode.startswith("rf_") else "model_generated_complete_candidate"
         for ordinal in sorted(self.validated):
             event = self.validated[ordinal]
@@ -266,7 +290,26 @@ class Evidence:
             response_message = self.responses.get(ordinal, {}).get("message")
             if message != response_message or event.get("message_sha256") != _hash(message):
                 issues.append("validated_returned_message_mismatch:" + str(ordinal))
-            if event.get("provenance", {}).get("source") != expected_source:
+            provenance = event.get("provenance", {})
+            source = provenance.get("source")
+            if source == "program_zero_args":
+                from benchmark_probe.stepwise import is_bfcl_empty_parameters
+                zero_actions += 1
+                action = event.get("action", {})
+                matching = [t.get("function", {}) for t in self.requests.get(ordinal, {}).get("tools", [])
+                            if t.get("function", {}).get("name") == action.get("tool_name")]
+                schema = matching[0].get("parameters") if len(matching) == 1 else None
+                selected = event.get("selected_candidate", {})
+                if not (self.mode.startswith("rf_") and self.zero_argument_policy == "bfcl-empty-v1"
+                        and is_bfcl_empty_parameters(schema) and action.get("kind") == "tool"
+                        and action.get("arguments") == {} and selected.get("kind") == "tool"
+                        and selected.get("tool_name") == action.get("tool_name")
+                        and provenance.get("parameter_schema_sha256") == _hash(schema)
+                        and provenance.get("zero_argument_policy") == self.zero_argument_policy
+                        and provenance.get("fill_model_called") is False
+                        and provenance.get("wrapper_generated_by_program") is True):
+                    issues.append("zero_argument_provenance_unverified:" + str(ordinal))
+            elif source != expected_source:
                 issues.append("wrong_execution_provenance:" + str(ordinal))
             if event.get("provenance", {}).get("arguments_rewritten") is not False:
                 issues.append("execution_argument_preservation_unverified:" + str(ordinal))
@@ -300,6 +343,8 @@ class Evidence:
             issues.append("unmatched_official_tool_feedback")
         if not stats or stats.get("selection_boundaries") != outer_requests:
             issues.append("selection_boundary_coverage_incomplete")
+        if self.zero_argument_policy != "model-fill" and (stats or {}).get("zero_argument_calls_constructed") != zero_actions:
+            issues.append("zero_argument_count_mismatch")
         if self.mode.endswith("_jev") and not (stats or {}).get("jev_calls_attempted", 0):
             issues.append("no_real_jev_call_observed")
         return {"technical_gate_passed": not issues, "technical_gate_issues": sorted(set(issues)),
@@ -312,10 +357,22 @@ class Evidence:
 def case_run(upstream, plan_path, expected_hash, output, *, service_manifest, ledger=None, credentials=None):
     plan = read_plan(upstream, plan_path, expected_hash, service_manifest)
     validate_external_arguments(plan, ledger, credentials)
+    return _case_run_plan(upstream, plan, expected_hash, output, ledger=ledger, credentials=credentials)
+
+
+def _case_run_plan(upstream, plan, expected_hash, output, *, ledger=None, credentials=None):
+    """Execute an already frozen/validated plan; shared by the full-subset worker.
+
+    The public CLI validates the default case44 or explicit RF repair case110.
+    Plans bind the opt-in repair policy; limits and official scoring are shared.
+    """
+    validate_external_arguments(plan, ledger, credentials)
+    case_id = plan["ids"][0]
     output = Path(output)
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
     started = time.monotonic()
-    summary, evidence = _summary(plan), Evidence(plan["mode"])
+    zero_argument_policy = plan["method"].get("zero_argument_policy", "model-fill")
+    summary, evidence = _summary(plan), Evidence(plan["mode"], zero_argument_policy=zero_argument_policy)
     old.save(output / "config.json", {"plan": plan, "plan_sha256": expected_hash,
         "service_manifest_sha256": plan["service_binding"]["file_sha256"],
         "command": prior._redacted_command(sys.argv), "python": sys.version,
@@ -356,8 +413,9 @@ def case_run(upstream, plan_path, expected_hash, output, *, service_manifest, le
         if plan["mode"].endswith("_jev"):
             jev_decide, scope, shared = make_jev_callback(ledger, credentials, output, record,
                 deadline_monotonic=started + LIMITS["case_timeout_s"])
-        processor = StepwiseProcessor(local_generate, mode=plan["mode"], case_id=CASE_ID, record=record,
+        processor = StepwiseProcessor(local_generate, mode=plan["mode"], case_id=case_id, record=record,
             candidate_rebuild_feedback=plan["method"]["candidate_rebuild_feedback"],
+            zero_argument_policy=zero_argument_policy,
             jev_decide=jev_decide, count_tokens=count_tokens,
             max_input_tokens=LIMITS["input_cap"], max_model_len=LIMITS["max_model_len"],
             max_outer_requests=LIMITS["max_outer_requests"], max_local_calls=LIMITS["max_local_calls"],
@@ -366,13 +424,13 @@ def case_run(upstream, plan_path, expected_hash, output, *, service_manifest, le
             deadline_seconds=max(0.001, LIMITS["case_timeout_s"] - (time.monotonic() - started)))
         handler, scorer = make_handler(upstream, output / "official-scratch", processor, record, plan)
         load_entries, load_truth, serializable = load_official_utils()
-        entry = next(e for e in load_entries(old.CATEGORY) if e["id"] == CASE_ID)
+        entry = next(e for e in load_entries(old.CATEGORY) if e["id"] == case_id)
         result, metadata = handler.inference(deepcopy(entry), include_input_log=True, exclude_state_log=False)
-        old.save(output / "inference.private.json", serializable({"id": CASE_ID, "result": result, **metadata}), sort_keys=False)
+        old.save(output / "inference.private.json", serializable({"id": case_id, "result": result, **metadata}), sort_keys=False)
         evidence.official_metadata(metadata)
-        record("bfcl_generation_completed", {"id": CASE_ID, "outer_requests": handler.calls})
-        truth = next(e for e in load_truth(old.CATEGORY) if e["id"] == CASE_ID)
-        score = scorer(handler, CASE_ID, result, truth["ground_truth"], deepcopy(entry),
+        record("bfcl_generation_completed", {"id": case_id, "outer_requests": handler.calls})
+        truth = next(e for e in load_truth(old.CATEGORY) if e["id"] == case_id)
+        score = scorer(handler, case_id, result, truth["ground_truth"], deepcopy(entry),
                        handler.model_name_underline_replaced, old.CATEGORY)
         require(isinstance(score, dict) and type(score.get("valid")) is bool, "official_score_not_boolean")
         old.save(output / "score.private.json", serializable(score), sort_keys=False)
@@ -429,7 +487,7 @@ def run(upstream, plan_path, expected_hash, output, *, service_manifest, ledger=
             process = subprocess.run(command, stdout=console, stderr=subprocess.STDOUT, timeout=hard_timeout)
         execution.update(returncode=process.returncode, timed_out=False)
         child = json.loads((output / "case/summary.json").read_text())
-        require(process.returncode == 0 and child.get("id") == CASE_ID and child.get("protocol") == plan["protocol"]
+        require(process.returncode == 0 and child.get("id") == plan["ids"][0] and child.get("protocol") == plan["protocol"]
                 and child.get("mode") == plan["mode"] and child.get("status") in {"scored", "stopped"}, "worker_failure")
         summary = child
         execution["status"] = "finished"
@@ -461,6 +519,8 @@ def main(argv=None):
             sub.add_argument("--seed", type=int, default=0)
             sub.add_argument("--candidate-rebuild-feedback", choices=REBUILD_POLICIES,
                              default="outcome-only-v1")
+            sub.add_argument("--zero-argument-policy", choices=ZERO_ARGUMENT_POLICIES, default="model-fill")
+            sub.add_argument("--case-id", choices=(CASE_ID, "multi_turn_base_110"), default=CASE_ID)
         else:
             sub.add_argument("--plan", required=True)
             sub.add_argument("--plan-sha256", required=True)
@@ -469,7 +529,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "prepare":
         result = prepare(args.upstream, args.output, mode=args.mode, service_manifest=args.service_manifest,
-                         seed=args.seed, candidate_rebuild_feedback=args.candidate_rebuild_feedback)
+                         seed=args.seed, candidate_rebuild_feedback=args.candidate_rebuild_feedback,
+                         zero_argument_policy=args.zero_argument_policy, case_id=args.case_id)
     else:
         method = run if args.command == "run" else case_run
         result = method(args.upstream, args.plan, args.plan_sha256, args.output,

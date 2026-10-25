@@ -68,7 +68,7 @@ def stepwise_jev_payload(request: dict) -> dict:
         raise BridgeError("invalid_stepwise_public_judge_request") from None
 
 
-def stepwise_jev_decide(bridge: OpenRouterBridge, request: dict) -> dict:
+def stepwise_jev_decide(bridge: OpenRouterBridge, request: dict, *, view_adapter=None) -> dict:
     """Use the caller's durable client/ledger once, without a fresh budget.
 
     ``pricing=None`` in the existing bridge routes to ``client.decide`` and
@@ -76,13 +76,37 @@ def stepwise_jev_decide(bridge: OpenRouterBridge, request: dict) -> dict:
     cap; neither local-generation field is silently sent to the provider.
     """
     payload = stepwise_jev_payload(request)
+    context_receipt = None
+    if view_adapter is not None:
+        # The adapter revalidates and derives a provider-only view. It must
+        # either return admission evidence or raise BEFORE _invoke/reservation.
+        payload, context_receipt = view_adapter(request)
+        if not context_receipt.get("admitted"):
+            raise BridgeError("jev_context_not_admitted")
     response = bridge._invoke("jev_judge", payload, metadata={
         "protocol": payload["state"]["protocol"],
         "variant": payload["state"]["variant"],
         "decision_payload_hash": request["payload_hash"],
         "runner_seed": request.get("seed"), "seed_sent_to_provider": False,
         "call_index": request.get("call_index"),
+        **({"jev_context_receipt": context_receipt} if context_receipt is not None else {}),
     })
+    if context_receipt is not None:
+        # Recovery usage is an aggregate across HTTP attempts. Audit the last
+        # actual request here; each failed attempt is also retained in journals.
+        transport = response["_transport"]
+        last = transport.get("last_attempt_transport",transport)
+        observed = last["usage"]["input_tokens"]
+        bridge._record("jev_context_observed", {
+            "receipt": context_receipt,"last_attempt_input_tokens": observed,
+            "aggregate_input_tokens_not_context_length":transport["usage"]["input_tokens"],
+            "within_observed_30k": observed <= 30000})
+        if context_receipt.get("policy", "").startswith("jev-only-estimated30k-") and observed > 30000:
+            from fyp_pilot.transport import TransportError
+            raise TransportError("jev_observed_input_exceeds_30k",response=response,
+                cost_usd=transport["cost_usd"],usage=transport["usage"],
+                recovery_attempt_ids=transport.get("recovery_attempt_ids",[]),
+                unresolved_prior_reservation_ids=transport.get("unresolved_prior_reservation_ids",[]))
     return bridge._decision_result(response, payload)
 
 

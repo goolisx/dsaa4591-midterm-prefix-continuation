@@ -143,7 +143,9 @@ def _safe_record(value):
 def _response_error(code: str, response: dict) -> BridgeError:
     meta = response.get("_transport", {})
     return BridgeError(code, reservation_id=meta.get("reservation_id"),
-                       usage=meta.get("usage", {}), cost_usd=meta.get("cost_usd"))
+                       usage=meta.get("usage", {}), cost_usd=meta.get("cost_usd"),
+                       recovery_attempt_ids=meta.get("recovery_attempt_ids"),
+                       unresolved_prior_reservation_ids=meta.get("unresolved_prior_reservation_ids"))
 
 
 class OpenRouterBridge:

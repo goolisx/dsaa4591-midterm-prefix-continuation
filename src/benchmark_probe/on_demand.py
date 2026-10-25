@@ -60,7 +60,7 @@ def validate_candidate_scope(decision, *, tool_candidates_only=False):
     return decision
 
 
-def public_state(request, case_id, ordinal):
+def public_state(request, case_id, ordinal, *, source_format_policy="bfcl-float-v1"):
     """Keep exact ordered messages in observation; old history excludes system.
 
     BFCL's response schemas and number/format=float annotation stay visible in
@@ -68,6 +68,7 @@ def public_state(request, case_id, ordinal):
     representation. No tool source or original transport request is rewritten.
     """
     messages = deepcopy(request["messages"])
+    require(source_format_policy in {"bfcl-float-v1", "preserve-v1"}, "invalid_source_format_policy")
     history = []
     for index, message in enumerate(messages):
         require(isinstance(message, dict) and set(message) <=
@@ -89,7 +90,7 @@ def public_state(request, case_id, ordinal):
         formats = {}
         def normalize(schema, path):
             if isinstance(schema, dict):
-                if "format" in schema:
+                if "format" in schema and source_format_policy == "bfcl-float-v1":
                     require(schema["format"] == "float" and schema.get("type") == "number", "unsupported_source_format")
                     formats[path] = schema.pop("format")
                 for key, value in schema.items():
@@ -182,7 +183,14 @@ class OnDemandProcessor:
             max_total_calls=self.max_total_calls, max_local_calls=self.max_local_calls,
             max_judge_calls=self.max_judge_calls, max_output_tokens=self.cap,
             common_input_cap=self.input_cap, max_model_len=self.max_model_len,
-            retry_count=0, format_repairs=0, message_intent_semantics_verified=False))
+            retry_count=self.stats.get("network_recovery_retries", 0), format_repairs=0,
+            message_intent_semantics_verified=False))
+
+    def _external_attempts(self, attempts, unknown):
+        if attempts:
+            self.stats["provider_http_attempts"] = self.stats.get("provider_http_attempts", 0) + len(attempts)
+            self.stats["network_recovery_retries"] = self.stats.get("network_recovery_retries", 0) + len(attempts) - 1
+            self.stats["unsettled_http_attempts"] = self.stats.get("unsettled_http_attempts", 0) + len(unknown)
 
     def _account_usage(self, usage, external, cost=None):
         """Retain every known field, including billed-but-invalid responses."""
@@ -210,6 +218,9 @@ class OnDemandProcessor:
             self.stats["usage_unknown_calls"] += 1
         return complete
 
+    def _external_preflight_request(self, request):
+        return {k: v for k, v in request.items() if k not in {"decision_payload", "payload_hash"}}
+
     def _call(self, role, request, *, external=False):
         self._deadline()
         require(self.stats["total_calls_attempted"] < self.max_total_calls, "total_model_call_limit")
@@ -219,7 +230,7 @@ class OnDemandProcessor:
         if external:
             # Apply the same small-model chat-template context limit before any
             # paid request/reservation. This count is not Jev's provider usage.
-            visible = {k: v for k, v in request.items() if k not in {"decision_payload", "payload_hash"}}
+            visible = self._external_preflight_request(request)
             self.stats["common_tokenize_attempts"] += 1
             count = self.count_tokens(deepcopy(visible))
             require(type(count) is int and count >= 0, "invalid_common_token_count")
@@ -242,6 +253,9 @@ class OnDemandProcessor:
         try:
             response = (self.jev_decide if external else self.local_generate)(deepcopy(request))
         except Exception as exc:
+            if external:
+                self._external_attempts(getattr(exc, "recovery_attempt_ids", []),
+                                        getattr(exc, "unresolved_prior_reservation_ids", []))
             usage = getattr(exc, "usage", None)
             if not external and type(getattr(exc, "generated_tokens", None)) is int:
                 usage = dict(usage or {})
@@ -258,6 +272,10 @@ class OnDemandProcessor:
         if not isinstance(response, dict):
             self.stats["usage_unknown_calls"] += 1
             raise ProtocolError("invalid_role_response", "Response must be an object")
+        if external:
+            meta = response.get("_transport", {})
+            self._external_attempts(meta.get("recovery_attempt_ids", []),
+                                    meta.get("unresolved_prior_reservation_ids", []))
         usage = response.get("usage")
         names = ("input_tokens", "output_tokens") if external else ("prompt_tokens", "completion_tokens")
         require(self._account_usage(usage, external), "invalid_role_usage")

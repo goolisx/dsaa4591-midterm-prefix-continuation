@@ -100,7 +100,9 @@ class TransportError(RuntimeError):
                  status_code: int | None = None, timed_out: bool = False,
                  charge_unknown: bool = False, usage: dict | None = None,
                  cost_usd: str | None = None, provider_error: dict | None = None,
-                 response: dict | None = None):
+                 response: dict | None = None, response_headers: dict | None = None,
+                 recovery_attempt_ids: list | None = None,
+                 unresolved_prior_reservation_ids: list | None = None):
         super().__init__(code)
         self.code = code
         self.reservation_id = reservation_id
@@ -111,6 +113,9 @@ class TransportError(RuntimeError):
         self.cost_usd = cost_usd
         self.provider_error = provider_error or {}
         self.response = response
+        self.response_headers = response_headers or {}
+        self.recovery_attempt_ids = recovery_attempt_ids or []
+        self.unresolved_prior_reservation_ids = unresolved_prior_reservation_ids or []
 
 
 class CostLimitExceeded(TransportError):
@@ -427,6 +432,7 @@ class OpenRouterClient:
                                              "Accept": "application/json"})
         start = time.monotonic()
         status = None
+        response_headers = {}
         raw, parsed = b"", None
         try:
             try:
@@ -435,6 +441,13 @@ class OpenRouterClient:
                 response = exc  # A billed error may still report numeric usage.
             with response:
                 status = getattr(response, "status", None) or getattr(response, "code", 200)
+                headers = getattr(response, "headers", None)
+                if headers:
+                    for name in ("retry-after", "retry-after-ms", "x-request-id", "request-id",
+                                 "x-typesafe-request-id", "x-openrouter-request-id"):
+                        value = headers.get(name)
+                        if isinstance(value, str):
+                            response_headers[name] = self._redact_error(value.replace("\r", "").replace("\n", "")[:256])
                 raw = response.read(MAX_RESPONSE_BYTES + 1)
             if len(raw) > MAX_RESPONSE_BYTES:
                 raise ValueError("Oversized response")
@@ -453,7 +466,8 @@ class OpenRouterClient:
             raise TransportError(code,
                                  reservation_id=reservation, status_code=status,
                                  timed_out=timed_out, charge_unknown=True,
-                                 provider_error=details, response=safe_response) from None
+                                 provider_error=details, response=safe_response,
+                                 response_headers=response_headers) from None
         bound_violated = usage.get("input_tokens", 0) > input_bound or (
             endpoint == "chat" and usage.get("output_tokens", 0) > output_bound)
         self.ledger.settle(reservation, cost, usage=usage, source=source,
@@ -462,10 +476,11 @@ class OpenRouterClient:
             details, safe_response = self._error_details(parsed, raw)
             raise TransportError("provider_error", reservation_id=reservation,
                                  status_code=status, usage=usage, cost_usd=str(cost),
-                                 provider_error=details, response=safe_response)
+                                 provider_error=details, response=safe_response,
+                                 response_headers=response_headers)
         if not usage:
             raise TransportError("missing_token_usage", reservation_id=reservation,
-                                 status_code=status, cost_usd=str(cost))
+                                 status_code=status, cost_usd=str(cost), response_headers=response_headers)
         if endpoint == "decisions":
             try:
                 for name, question in body["questions"].items():
@@ -474,12 +489,13 @@ class OpenRouterClient:
                         raise ValueError
             except (KeyError, TypeError, AttributeError, ValueError):
                 raise TransportError("invalid_decision_response", reservation_id=reservation,
-                                     usage=usage, cost_usd=str(cost)) from None
+                                     usage=usage, cost_usd=str(cost), response_headers=response_headers) from None
         parsed["_transport"] = {
             "reservation_id": reservation, "cost_usd": str(cost), "cost_source": source,
             "usage": usage, "reserved_input_tokens": input_bound,
             "output_cap_tokens": output_bound if endpoint == "chat" else None,
             "elapsed_s": time.monotonic() - start,
             "requested_model": body["model"], "resolved_model": parsed.get("model"),
+            "response_headers": response_headers,
         }
         return parsed

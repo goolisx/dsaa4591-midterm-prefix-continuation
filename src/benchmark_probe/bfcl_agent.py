@@ -262,13 +262,13 @@ def _redacted_command(command):
 
 
 def _summary(plan):
-    return {"protocol": PROTOCOL, "id": CASE_ID, "mode": plan["mode"], "model": MODEL,
+    return {"protocol": plan["protocol"], "id": plan["ids"][0], "mode": plan["mode"], "model": MODEL,
             "condition": plan["condition"], "controlled_first_delegation": plan["controlled_first_delegation"],
             "status": "started", "official_valid": None, "official_scored": False,
             "full_agent_run_completed": False, "delegation_path_verified": False,
             "delegated_tool_path_verified": False,
             "natural_benefit_analysis_eligible": not plan["controlled_first_delegation"],
-            "statistical_benefit_established": False, "single_case_only": True,
+            "statistical_benefit_established": False, "single_case_only": plan.get("single_case_only", True),
             "global_gate_authorized": False, "planned": 1, "retries": 0, "started_at": utc()}
 
 
@@ -276,6 +276,17 @@ def case_run(upstream, plan_path, expected_hash, output, *, service_manifest, le
     """Fresh worker only. References are first loaded after inference returns."""
     plan = read_plan(upstream, plan_path, expected_hash, service_manifest)
     validate_external_arguments(plan, ledger, credentials)
+    return _case_run_plan(upstream, plan, expected_hash, output, ledger=ledger, credentials=credentials)
+
+
+def _case_run_plan(upstream, plan, expected_hash, output, *, ledger=None, credentials=None):
+    """Execute an already frozen/validated plan; shared by the full-subset worker.
+
+    The public single-case CLI still validates and permits only its original ID.
+    No processor prompts, limits, score handling, or runtime globals are changed.
+    """
+    validate_external_arguments(plan, ledger, credentials)
+    case_id = plan["ids"][0]
     output = Path(output)
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
     started = time.monotonic()
@@ -349,7 +360,7 @@ def case_run(upstream, plan_path, expected_hash, output, *, service_manifest, le
         if plan["mode"] == "jev":
             jev_decide, scope, shared = make_jev_callback(ledger, credentials, output, record,
                                                            deadline_monotonic=started + LIMITS["case_timeout_s"])
-        processor = OnDemandProcessor(local_generate, mode=plan["mode"], case_id=CASE_ID, record=record,
+        processor = OnDemandProcessor(local_generate, mode=plan["mode"], case_id=case_id, record=record,
             jev_decide=jev_decide, count_tokens=count_tokens,
             max_input_tokens=LIMITS["input_cap"], max_model_len=LIMITS["max_model_len"],
             max_local_calls=LIMITS["max_local_calls"],
@@ -359,12 +370,12 @@ def case_run(upstream, plan_path, expected_hash, output, *, service_manifest, le
             controlled_first_delegation=plan["controlled_first_delegation"])
         handler, scorer = make_handler(upstream, output / "official-scratch", processor, record, plan)
         load_entries, load_truth, serializable = load_official_utils()
-        entry = next(e for e in load_entries(old.CATEGORY) if e["id"] == CASE_ID)
+        entry = next(e for e in load_entries(old.CATEGORY) if e["id"] == case_id)
         result, metadata = handler.inference(deepcopy(entry), include_input_log=True, exclude_state_log=False)
-        old.save(output / "inference.private.json", serializable({"id": CASE_ID, "result": result, **metadata}), sort_keys=False)
-        record("bfcl_generation_completed", {"id": CASE_ID, "outer_requests": handler.calls})
-        truth = next(e for e in load_truth(old.CATEGORY) if e["id"] == CASE_ID)
-        score = scorer(handler, CASE_ID, result, truth["ground_truth"], deepcopy(entry),
+        old.save(output / "inference.private.json", serializable({"id": case_id, "result": result, **metadata}), sort_keys=False)
+        record("bfcl_generation_completed", {"id": case_id, "outer_requests": handler.calls})
+        truth = next(e for e in load_truth(old.CATEGORY) if e["id"] == case_id)
+        score = scorer(handler, case_id, result, truth["ground_truth"], deepcopy(entry),
                        handler.model_name_underline_replaced, old.CATEGORY)
         require(isinstance(score, dict) and type(score.get("valid")) is bool, "official_score_not_boolean")
         old.save(output / "score.private.json", serializable(score), sort_keys=False)

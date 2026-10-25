@@ -18,6 +18,10 @@ from fyp_pilot.protocol import (Candidate, ProtocolError, build_public_state,
 
 DESIGN = "public-request-stepwise-v1"
 REJECTED_POOL_DESIGN = "public-request-stepwise-v2"
+ZERO_ARGUMENT_DESIGN = "public-request-stepwise-zero-args-v1"
+ZERO_ARGUMENT_POLICIES = ("model-fill", "bfcl-empty-v1")
+CALL_SELECTED_DESIGN = "public-request-stepwise-call-selected-v1"
+FILL_INSTRUCTION_POLICIES = ("legacy-fill-v1", "call-selected-v1")
 PROTOCOL = "stepwise-decision-v1"
 REBUILD_FEEDBACK_POLICIES = ("outcome-only-v1", "rejected-pool-v2")
 REJECTED_POOL_FEEDBACK = (
@@ -55,6 +59,14 @@ FILL_INSTRUCTION = (
     "tool, call exactly that tool once and fill its full arguments from public "
     "information; do not change the tool or add another action. For a message "
     "selection, write only the actual message to the user and call no tool. "
+    "A response is not proof that the task is complete."
+)
+CALL_SELECTED_INSTRUCTION = (
+    "Follow the complete original public conversation and its instruction priority. "
+    "Generate exactly ONE immediate action of the selected kind. For a selected "
+    "tool, call exactly that tool once using public information; do not change "
+    "the tool or add another action. For a message selection, write only the "
+    "actual message to the user and call no tool. "
     "A response is not proof that the task is complete."
 )
 PROPOSAL_TOOL_NAME = "submit_candidates"
@@ -100,6 +112,22 @@ def rf_candidates(state):
     result.append({"id": "RESPOND", "kind": "message",
         "intent": "Respond to the user using current public information"})
     return result
+
+
+def is_bfcl_empty_parameters(schema):
+    """Recognize the explicit empty signature used by the pinned BFCL adapter.
+
+    This is a BFCL function-signature convention, not a claim that JSON Schema
+    closes objects by default. Missing properties/required, optional parameters,
+    explicit free-form keys and richer schemas deliberately stay with the model.
+    """
+    return (isinstance(schema, dict)
+            and set(schema) <= {"type", "properties", "required", "additionalProperties",
+                                "description", "title"}
+            and schema.get("type") == "object"
+            and schema.get("properties") == {}
+            and schema.get("required") == []
+            and ("additionalProperties" not in schema or schema["additionalProperties"] is False))
 
 
 def validate_ready_candidates(candidates, state):
@@ -208,12 +236,21 @@ class StepwiseProcessor(OnDemandProcessor):
                  max_judge_calls=64, max_total_calls=128, max_output_tokens=4096,
                  seed=0, deadline_seconds=600, clock=time.monotonic,
                  count_tokens=None, max_input_tokens=None, max_model_len=131072,
-                 candidate_rebuild_feedback="outcome-only-v1"):
+                 candidate_rebuild_feedback="outcome-only-v1", zero_argument_policy="model-fill",
+                 fill_instruction_policy="legacy-fill-v1"):
         require(mode in MODES, "stepwise_unsupported_mode")
         require(candidate_rebuild_feedback in REBUILD_FEEDBACK_POLICIES,
                 "stepwise_unsupported_rebuild_feedback")
         require(candidate_rebuild_feedback == "outcome-only-v1" or mode.startswith("ready_"),
                 "stepwise_rejected_pool_feedback_ready_only")
+        require(zero_argument_policy in ZERO_ARGUMENT_POLICIES,
+                "stepwise_unsupported_zero_argument_policy")
+        require(zero_argument_policy == "model-fill" or mode.startswith("rf_"),
+                "stepwise_zero_arguments_rf_only")
+        require(fill_instruction_policy in FILL_INSTRUCTION_POLICIES,
+                "stepwise_unsupported_fill_instruction_policy")
+        require(fill_instruction_policy == "legacy-fill-v1" or mode.startswith("rf_"),
+                "stepwise_fill_instruction_rf_only")
         require(type(max_outer_requests) is int and max_outer_requests > 0,
                 "stepwise_invalid_outer_budget")
         super().__init__(local_generate, mode="jev" if mode.endswith("_jev") else "self",
@@ -228,10 +265,20 @@ class StepwiseProcessor(OnDemandProcessor):
         self.external_judge = mode.endswith("_jev")
         self.candidate_rebuild_feedback = candidate_rebuild_feedback
         self.design = REJECTED_POOL_DESIGN if candidate_rebuild_feedback == "rejected-pool-v2" else DESIGN
+        self.zero_argument_policy = zero_argument_policy
+        if zero_argument_policy != "model-fill":
+            self.design = ZERO_ARGUMENT_DESIGN
+        self.fill_instruction_policy = fill_instruction_policy
+        self.fill_instruction = (FILL_INSTRUCTION if fill_instruction_policy == "legacy-fill-v1"
+                                 else CALL_SELECTED_INSTRUCTION)
+        if fill_instruction_policy != "legacy-fill-v1":
+            self.design = CALL_SELECTED_DESIGN
         self.max_outer_requests = max_outer_requests
         self.stats.update(selection_boundaries=0, candidate_batches=0,
             candidate_batches_invalid=0, candidates_rejected=0, fills_attempted=0,
             exact_candidates_executed=0, singleton_routes=0)
+        if zero_argument_policy != "model-fill":
+            self.stats["zero_argument_calls_constructed"] = 0
 
     def summary(self):
         result = super().summary()
@@ -243,6 +290,11 @@ class StepwiseProcessor(OnDemandProcessor):
             automatic_network_retries=0, model_format_repair_calls=0,
             explicit_candidate_rebuild_limit=1 if self.variant == "ready" else 0,
             ready_has_independent_executor=False)
+        if self.zero_argument_policy != "model-fill":
+            result["zero_argument_policy"] = self.zero_argument_policy
+        if self.fill_instruction_policy != "legacy-fill-v1":
+            result.update(fill_instruction_policy=self.fill_instruction_policy,
+                          fill_instruction_sha256=digest(self.fill_instruction))
         return result
 
     def _select(self, payload):
@@ -292,6 +344,11 @@ class StepwiseProcessor(OnDemandProcessor):
         return call
 
     def _record_execution(self, state, payload, selected, response, action, provenance):
+        if self.fill_instruction_policy != "legacy-fill-v1":
+            provenance = dict(provenance,
+                fill_instruction_policy=self.fill_instruction_policy,
+                fill_instruction_sha256=digest(self.fill_instruction),
+                fill_instruction_applied=provenance["source"] == "model_fill")
         self.stats["executions_validated"] += 1
         self._emit("processor_execution_validated", {"state_id": state.state_id,
             "state_sha256": digest(state.as_dict()), "payload_hash": digest(payload),
@@ -302,22 +359,57 @@ class StepwiseProcessor(OnDemandProcessor):
             "provenance": dict(provenance, candidate_pool_sha256=digest(payload["candidates"]),
                                arguments_rewritten=False)})
 
+    def _fill_tool_call(self, message, name):
+        return self._one_tool_call(message, name)
+
+    def _public_state(self, request, ordinal):
+        return public_state(request, self.case_id, ordinal)
+
+    def _validate_fill(self, locked, action, state):
+        return validate_execution(locked, action, state)
+
+    def _fill_request(self, state, payload, selected, tools):
+        """Historical worksheet representation; subclasses may preserve chat."""
+        req = {"messages": [{"role": "system", "content": self.fill_instruction},
+            {"role": "user", "content": canonical_json({"state": state.as_dict(),
+                "selection": selected, "decision_payload_sha256": digest(payload)})}],
+            "tools": tools, "max_output_tokens": self.cap, "seed": self.seed}
+        if tools:
+            req["tool_choice"] = {"type": "function", "function": {"name": selected["tool_name"]}}
+        return req
+
     def _rf(self, state):
         payload = build_judge_payload(state, "rf", rf_candidates(state))
         choice = self._select(payload)
         selected = next(c for c in payload["candidates"] if c["id"] == choice)
         tools = [] if selected["kind"] == "message" else [t for t in state.as_dict()["tools"]
             if t["function"]["name"] == selected["tool_name"]]
-        req = {"messages": [{"role": "system", "content": FILL_INSTRUCTION},
-            {"role": "user", "content": canonical_json({"state": state.as_dict(),
-                "selection": selected, "decision_payload_sha256": digest(payload)})}],
-            "tools": tools, "max_output_tokens": self.cap, "seed": self.seed}
-        if tools:
-            req["tool_choice"] = {"type": "function", "function": {"name": selected["tool_name"]}}
+        if (self.zero_argument_policy == "bfcl-empty-v1" and tools
+                and is_bfcl_empty_parameters(tools[0]["function"].get("parameters"))):
+            self._deadline()
+            schema = tools[0]["function"]["parameters"]
+            action = {"kind": "tool", "tool_name": selected["tool_name"], "arguments": {}}
+            locked = Candidate(selected["id"], "tool", selected["intent"], selected["tool_name"])
+            action = validate_execution(locked, action, state)
+            call_id = "stepwise_zero_" + digest({"state_id": state.state_id,
+                "payload_hash": digest(payload), "choice_id": choice})[:32]
+            response = {"message": {"role": "assistant", "content": None, "tool_calls": [{
+                "id": call_id, "type": "function", "function": {
+                    "name": selected["tool_name"], "arguments": "{}"}}]},
+                "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+                "provider_metadata": {"submitted_business_message_generated_by_wrapper": True,
+                    "independent_executor_generation": False, "zero_argument_policy": self.zero_argument_policy}}
+            self.stats["zero_argument_calls_constructed"] += 1
+            self._record_execution(state, payload, selected, response, action,
+                {"source": "program_zero_args", "wrapper_generated_by_program": True,
+                 "zero_argument_policy": self.zero_argument_policy,
+                 "parameter_schema_sha256": digest(schema), "fill_model_called": False})
+            return response
+        req = self._fill_request(state, payload, selected, tools)
         self.stats["fills_attempted"] += 1
         response = self._call("fill", req)
         if tools:
-            call = self._one_tool_call(response["message"], selected["tool_name"])
+            call = self._fill_tool_call(response["message"], selected["tool_name"])
             action = {"kind": "tool", "tool_name": call["function"]["name"],
                       "arguments": _json(call["function"].get("arguments"), "stepwise_invalid_arguments")}
         else:
@@ -325,7 +417,7 @@ class StepwiseProcessor(OnDemandProcessor):
             action = {"kind": "message", "content": response["message"].get("content")}
         locked = Candidate(selected["id"], selected["kind"], selected["intent"],
                            selected.get("tool_name"))
-        action = validate_execution(locked, action, state)
+        action = self._validate_fill(locked, action, state)
         self._record_execution(state, payload, selected, response, action,
                                {"source": "model_fill", "wrapper_generated_by_program": False})
         return response
@@ -422,11 +514,16 @@ class StepwiseProcessor(OnDemandProcessor):
             ordinal = self.stats["outer_requests"]
             self.stats["outer_requests"] += 1
             self.stats["selection_boundaries"] += 1
-            state = public_state(request, self.case_id, ordinal)
+            state = self._public_state(request, ordinal)
             before = deepcopy(self.stats["local_usage"])
-            self._emit("processor_stepwise_boundary", {"outer_ordinal": ordinal,
+            boundary = {"outer_ordinal": ordinal,
                 "state_id": state.state_id, "state_sha256": digest(state.as_dict()),
-                "public_request_sha256": digest(request), "variant": self.variant})
+                "public_request_sha256": digest(request), "variant": self.variant}
+            if self.fill_instruction_policy != "legacy-fill-v1":
+                boundary.update(design=self.design, fill_instruction_policy=self.fill_instruction_policy,
+                    fill_instruction_sha256=digest(self.fill_instruction),
+                    zero_argument_policy=self.zero_argument_policy)
+            self._emit("processor_stepwise_boundary", boundary)
             response = self._rf(state) if self.variant == "rf" else self._ready(state)
             response = deepcopy(response)
             response["usage"] = {k: self.stats["local_usage"][k] - before[k] for k in before}
