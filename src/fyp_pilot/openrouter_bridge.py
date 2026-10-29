@@ -241,7 +241,7 @@ class OpenRouterBridge:
                     "status_code": exc.status_code, "timed_out": exc.timed_out,
                     "charge_unknown": exc.charge_unknown, "usage": exc.usage,
                     "cost_usd": exc.cost_usd, "provider_error": exc.provider_error,
-                    "response": exc.response,
+                    "response": exc.response, "diagnostics": exc.diagnostics,
                 })
             except BridgeError:
                 # Storage failure must not hide a budget stop or an unknown bill.

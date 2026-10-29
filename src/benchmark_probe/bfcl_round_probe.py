@@ -64,7 +64,7 @@ def condition_policy(condition_id):
         "generated_interpretation_candidates_enabled": False}
 
 
-def make_plan(upstream, service_manifest, *, case_id, condition_id, seed=0, stage="pilot", scope_limit_usd="5"):
+def make_plan(upstream, service_manifest, *, case_id, condition_id, seed=0, stage="pilot", scope_limit_usd="5", execution_policy="legacy-32-v1"):
     old.verify_upstream(upstream)
     require(case_id in {f"multi_turn_base_{i}" for i in CASES},
             "parameter_view_case_outside_plan")
@@ -72,13 +72,17 @@ def make_plan(upstream, service_manifest, *, case_id, condition_id, seed=0, stag
     require(type(seed) is int and seed in (0, 1, 2), "parameter_view_seed_outside_plan")
     require(stage in {"smoke", "pilot"}, "parameter_view_invalid_budget_stage")
     require(scope_limit_usd in {"5", "40"}, "round_invalid_scope_limit")
+    require(execution_policy in {"legacy-32-v1", "official-turns-durable-v1"}, "bfcl_execution_policy")
+    limits = deepcopy(LIMITS)
+    if execution_policy == "official-turns-durable-v1":
+        limits["max_outer_requests"] = None
     binding = service_binding(service_manifest)
-    return {
+    plan = {
         "protocol": PROTOCOL, "experiment_id": EXPERIMENT_ID,
         "condition_id": condition_id, "ids": [case_id], "planned": 1,
         "upstream_commit": old.COMMIT, "model": prior.MODEL,
         "model_revision": prior.MODEL_REVISION,
-        "sampling": {**old.SAMPLING, "seed": seed}, "limits": deepcopy(LIMITS),
+        "sampling": {**old.SAMPLING, "seed": seed}, "limits": limits,
         "method": method, "service_binding": binding, "source_hashes": source_hashes(upstream),
         "base_url": binding["manifest"]["base_url"].removesuffix("/v1"),
         "budget_stage": stage, "shared_ledger_owned_by_broker": True,
@@ -91,6 +95,9 @@ def make_plan(upstream, service_manifest, *, case_id, condition_id, seed=0, stag
         "statistical_benefit_established": False,
         "native_budget_differs_from_historical": True,
     }
+    if execution_policy != "legacy-32-v1":
+        plan["execution_policy"] = execution_policy
+    return plan
 
 
 def read_plan(upstream, path, expected_hash, service_manifest):
@@ -103,7 +110,8 @@ def read_plan(upstream, path, expected_hash, service_manifest):
                          condition_id=plan.get("condition_id"),
                          seed=plan.get("sampling", {}).get("seed"),
                          stage=plan.get("budget_stage"),
-                         scope_limit_usd=plan.get("api_budget", {}).get("round_scope_limit_usd"))
+                         scope_limit_usd=plan.get("api_budget", {}).get("round_scope_limit_usd"),
+                         execution_policy=plan.get("execution_policy", "legacy-32-v1"))
     require(plan == expected, "parameter_view_plan_source_service_changed")
     return plan
 
@@ -117,8 +125,9 @@ def make_processor(plan, local_generate, count_tokens, record, *, route=None, co
     policy = condition_policy(cid)
     require(plan["method"] == policy, "round_policy_mismatch")
     common = dict(case_id=plan["ids"][0], record=record, count_tokens=count_tokens,
-        max_outer_requests=32, max_local_calls=128, max_judge_calls=64,
-        max_total_calls=128, max_output_tokens=4096, seed=plan["sampling"]["seed"],
+        max_outer_requests=plan["limits"]["max_outer_requests"],
+        max_local_calls=plan["limits"]["max_local_calls"], max_judge_calls=plan["limits"]["max_judge_calls"],
+        max_total_calls=plan["limits"]["max_total_calls"], max_output_tokens=4096, seed=plan["sampling"]["seed"],
         max_input_tokens=126976, max_model_len=131072, deadline_seconds=max(0.001, remaining))
     if cid == "N0":
         return NativeContextProcessor(local_generate, condition_id="N0", **common)
@@ -152,7 +161,8 @@ def _base_summary(plan):
         "planned": 1, "retries": 0}
 
 
-def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
+def case_run(upstream, plan, output, *, broker_url=None, broker_token=None, broker_recovery=False,
+             task_clock=None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     started = time.monotonic()
@@ -163,6 +173,11 @@ def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
         "broker_used": True, "api_credentials_opened_by_worker": False,
         "ledger_created_or_reset_by_worker": False})
     evidence = processor = handler = None
+    entry = scorer = load_truth = serializable = None
+    heartbeat=None
+    if task_clock is not None:
+        from benchmark_probe.task_clock import ClockHeartbeat
+        heartbeat=ClockHeartbeat(output,task_clock).__enter__()
 
     def record(kind, payload):
         if evidence is not None:
@@ -182,7 +197,7 @@ def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
                              input_cap=126976, max_model_len=131072, timeout_s=120)
 
         def remaining():
-            value = LIMITS["case_timeout_s"] - (time.monotonic() - started)
+            value = task_clock.remaining() if task_clock is not None else LIMITS["case_timeout_s"] - (time.monotonic() - started)
             if value <= 0:
                 raise old.ProbeStop("case_timeout")
             client.timeout_s = min(LIMITS["request_timeout_s"], value)
@@ -208,22 +223,34 @@ def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
         from benchmark_probe.broker_client import make_broker_callback
         identity = broker_run_identity(output, plan["condition_id"], plan["ids"][0])
         deadline = time.time() + remaining()
-        route = make_broker_callback(broker_url, broker_token, identity, "route", deadline,
-                                     stage=plan["budget_stage"])
+        if task_clock is not None:
+            from benchmark_probe.clocked_broker import make_callback
+            task_clock.record=record
+            route=make_callback(broker_url,broker_token,identity,'route',task_clock,
+                                stage=plan['budget_stage'],record=record)
+        else:
+            route = make_broker_callback(broker_url, broker_token, identity, "route", deadline,
+                                         stage=plan["budget_stage"], recover_lost_reply=broker_recovery)
         context = None
         if plan["condition_id"] in VIEW_POLICIES and plan["condition_id"] != "F":
             context = make_broker_callback(broker_url, broker_token, identity, "context", deadline,
-                                           stage=plan["budget_stage"])
+                                           stage=plan["budget_stage"], recover_lost_reply=broker_recovery)
         if plan["condition_id"] in {"READ", "READ-UI", "READ-DIRECT"}:
             evidence.count_tokens = count_tokens
         processor = make_processor(plan, generate, count_tokens, record, route=route,
                                    context=context, remaining=remaining())
+        processor.task_clock=task_clock
         handler, scorer = stepwise.make_handler(upstream, output / "official-scratch", processor, record, plan)
         load_entries, load_truth, serializable = prior.load_official_utils()
         entry = next(e for e in load_entries(old.CATEGORY) if e["id"] == plan["ids"][0])
         result, metadata = handler.inference(deepcopy(entry), include_input_log=True, exclude_state_log=False)
         old.save(output / "inference.private.json", serializable({"id": entry["id"], "result": result, **metadata}),
                  sort_keys=False)
+        closeout = getattr(handler, "closeout", None) or {}
+        require(not getattr(handler, "closeout_errors", []), "bfcl_closeout_persistence_failed")
+        summary["inference_returned"] = True
+        summary["official_loop_force_quit"] = bool(closeout.get("force_quit"))
+        summary["execution_complete"] = not summary["official_loop_force_quit"]
         evidence.official_metadata(metadata)
         record("bfcl_generation_completed", {"id": entry["id"], "outer_requests": handler.calls})
         # This is deliberately the first decoding of the reference contents.
@@ -233,12 +260,24 @@ def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
         require(isinstance(score, dict) and type(score.get("valid")) is bool,
                 "parameter_view_official_score_not_boolean")
         old.save(output / "score.private.json", serializable(score), sort_keys=False)
-        summary.update(status="scored", official_scored=True, official_valid=score["valid"])
+        summary.update(status="scored", official_scored=True, official_valid=score["valid"],
+                       task_success=score["valid"], score_scope="returned_official_result")
     except Exception as exc:
         code = getattr(exc, "code", str(exc) if isinstance(exc, old.ProbeStop) else type(exc).__name__)
         summary.update(status="stopped", termination_reason=code)
+        from benchmark_probe.wait_all_recovery import fault_metadata
+        summary['fault'] = fault_metadata(exc)
         old.save(output / "error.private.json", {"type": type(exc).__name__, "code": code})
+        summary["execution_complete"] = False
+        summary["task_success"] = False
+        if plan.get("execution_policy") == "official-turns-durable-v1" and handler is not None:
+            from benchmark_probe.bfcl_closeout import score_interrupted
+            score_interrupted(handler, scorer, entry,
+                              load_truth, serializable, output, summary, evidence, record)
     finally:
+        if heartbeat is not None:
+            heartbeat.__exit__(None,None,None)
+            summary['task_clock']=task_clock.snapshot()
         stats = processor.summary() if processor else None
         outer = handler.calls if handler else 0
         checks = {"technical_gate_passed": False, "technical_gate_evaluated": False,

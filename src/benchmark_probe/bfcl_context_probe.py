@@ -101,7 +101,7 @@ def make_processor(plan, local_generate, count_tokens, record, *, route=None, co
     return LookupProcessor(local_generate, mode=cid, jev_decide=route, lookup_decide=context, **common)
 
 
-def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
+def case_run(upstream, plan, output, *, broker_url=None, broker_token=None, broker_recovery=False):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     started = time.monotonic()
@@ -154,9 +154,9 @@ def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
             identity = output.parent.name + ":" + cid + ":" + plan["ids"][0]
             deadline = time.time() + remaining()
             route = make_broker_callback(broker_url, broker_token, identity, "route", deadline,
-                                         stage=plan["budget_stage"])
+                                         stage=plan["budget_stage"], recover_lost_reply=broker_recovery)
             context = make_broker_callback(broker_url, broker_token, identity, "context", deadline,
-                                           stage=plan["budget_stage"])
+                                           stage=plan["budget_stage"], recover_lost_reply=broker_recovery)
         processor = make_processor(plan, generate, count_tokens, record, route=route,
                                    context=context, remaining=remaining())
         handler, scorer = stepwise.make_handler(upstream, output / "official-scratch", processor, record, plan)
@@ -175,6 +175,8 @@ def case_run(upstream, plan, output, *, broker_url=None, broker_token=None):
     except Exception as exc:
         code = getattr(exc, "code", str(exc) if isinstance(exc, old.ProbeStop) else type(exc).__name__)
         summary.update(status="stopped", termination_reason=code)
+        from benchmark_probe.wait_all_recovery import fault_metadata
+        summary['fault'] = fault_metadata(exc)
         old.save(output / "error.private.json", {"type": type(exc).__name__, "code": code})
     finally:
         stats = processor.summary() if processor else None

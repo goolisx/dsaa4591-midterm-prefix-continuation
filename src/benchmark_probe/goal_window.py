@@ -91,7 +91,7 @@ class GoalWindowProcessor(OnDemandProcessor):
         super().__init__(local_generate, mode="jev", **kwargs)
         require(window_policy in WINDOW_POLICIES, "goal_unknown_window_policy")
         require(type(max_window) is int and max_window >= 1, "goal_invalid_window")
-        require(type(max_outer_requests) is int and max_outer_requests > 0,
+        require(max_outer_requests is None or (type(max_outer_requests) is int and max_outer_requests > 0),
                 "goal_invalid_outer_budget")
         require(type(repeat_checkpoint) is bool, "goal_invalid_repeat_setting")
         self.window_policy, self.max_window = window_policy, max_window
@@ -260,7 +260,7 @@ class GoalWindowProcessor(OnDemandProcessor):
             require(not self.stats["failed"], "processor_failed_no_resume")
             self._request(request)
             self._deadline()
-            require(self.stats["outer_requests"] < self.max_outer_requests, "goal_outer_limit")
+            require(self.max_outer_requests is None or self.stats["outer_requests"] < self.max_outer_requests, "goal_outer_limit")
             source_hash = digest(request)
             self._current_source = deepcopy(request)
             ordinal = self.stats["outer_requests"]

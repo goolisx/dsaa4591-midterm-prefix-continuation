@@ -19,12 +19,13 @@ from benchmark_probe.on_demand import digest
 class BrokerError(RuntimeError):
     def __init__(self, code, *, usage=None, cost_usd=None, charge_unknown=False,
                  reservation_id=None, timed_out=False, recovery_attempt_ids=None,
-                 unresolved_prior_reservation_ids=None):
+                 unresolved_prior_reservation_ids=None, status_code=None):
         super().__init__(code)
         self.code, self.usage, self.cost_usd = code, usage or {}, cost_usd
         self.charge_unknown, self.reservation_id, self.timed_out = charge_unknown, reservation_id, timed_out
         self.recovery_attempt_ids = list(recovery_attempt_ids or [])
         self.unresolved_prior_reservation_ids = list(unresolved_prior_reservation_ids or [])
+        self.status_code = status_code if type(status_code) is int and 100 <= status_code <= 599 else None
 
 
 def read_token(path):
@@ -49,7 +50,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def make_broker_callback(url, token_path, run_id, kind, deadline_epoch, *, stage="pilot", opener=None):
+def make_broker_callback(url, token_path, run_id, kind, deadline_epoch, *, stage="pilot", opener=None, recover_lost_reply=False,
+                         clock=time.time, monotonic=time.monotonic, sleep=time.sleep):
     parsed = urllib.parse.urlparse(url)
     if (parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost"}
             or parsed.username or parsed.password or parsed.query or parsed.fragment):
@@ -80,30 +82,56 @@ def make_broker_callback(url, token_path, run_id, kind, deadline_epoch, *, stage
             "request_id": request_id, "stage": stage, "deadline_epoch": deadline_epoch,
             "payload_hash": payload_hash, "public_snapshot_sha256": public_snapshot_hash(request, kind),
             "request": deepcopy(request)}
-        remaining = deadline_epoch - time.time()
+        remaining = deadline_epoch - clock()
         if remaining <= 0:
             raise BrokerError("broker_client_deadline")
         encoded = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
         req = urllib.request.Request(url.rstrip("/") + "/decide", data=encoded,
             headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"}, method="POST")
-        try:
-            # This RPC includes waiting behind the global single-inflight gate.
-            # The broker independently caps actual provider HTTP at 120 seconds.
-            with send(req, timeout=remaining) as response:
-                result = json.loads(response.read(16 * 1024 * 1024 + 1))
-        except urllib.error.HTTPError as exc:
+        stop = monotonic() + remaining
+        def exchange(request):
+            budget = min(deadline_epoch-clock(), stop-monotonic())
+            if budget <= 0:
+                raise BrokerError("broker_client_deadline", charge_unknown=True)
             try:
-                result = json.loads(exc.read(1024 * 1024))
-            except Exception:
-                raise BrokerError("broker_http_error", charge_unknown=True) from None
-        except (OSError, ValueError):
-            # The broker may already have sent the paid request. Do not resubmit
-            # automatically, even though a repeated ID is deduplicated server-side.
-            raise BrokerError("broker_transport_unknown", charge_unknown=True) from None
+                with send(request, timeout=budget) as response:
+                    return json.loads(response.read(16*1024*1024+1))
+            except urllib.error.HTTPError as exc:
+                return json.loads(exc.read(1024*1024))
+
+        query = {"run_id":run_id, "request_id":request_id, "request_sha256":digest(body)}
+        lookup = urllib.request.Request(url.rstrip("/")+"/lookup",
+            data=json.dumps(query).encode(), method="POST",
+            headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+        current = req
+        while True:
+            try:
+                result = exchange(current)
+            except (OSError, ValueError):
+                if not recover_lost_reply:
+                    raise BrokerError("broker_transport_unknown", charge_unknown=True) from None
+                # Never resubmit a lost /decide. Query the exact persisted identity.
+                current, result = lookup, None
+            code = (result.get("error",{}).get("code") if isinstance(result,dict) else None)
+            if recover_lost_reply and (result is None or code in {"broker_request_pending", "broker_request_unresolved_no_resend", "broker_recovery_wait"}):
+                if code == "broker_request_unresolved_no_resend" and current is lookup:
+                    break  # Orphaned work after broker restart is not replayable.
+                if code != "broker_recovery_wait":
+                    current = lookup
+                # recovery_wait is a positive refusal BEFORE admission; exact-body
+                # resubmission is safe. Deadline and identity never change.
+                wait = min(2., deadline_epoch-clock(), stop-monotonic())
+                if wait <= 0:
+                    raise BrokerError("broker_client_deadline", charge_unknown=True)
+                sleep(wait)
+                continue
+            break
         if not isinstance(result, dict) or result.get("ok") is not True:
             error = result.get("error", {}) if isinstance(result, dict) else {}
+            if current is lookup and error.get("code") == "broker_request_not_found":
+                error = {**error, "charge_unknown": True}
             allowed = {k: error[k] for k in ("usage", "cost_usd", "charge_unknown", "reservation_id", "timed_out",
-                                            "recovery_attempt_ids", "unresolved_prior_reservation_ids")
+                                            "recovery_attempt_ids", "unresolved_prior_reservation_ids", "status_code")
                        if k in error}
             raise BrokerError(error.get("code", "invalid_broker_response"), **allowed)
         receipt = result.get("receipt", {})

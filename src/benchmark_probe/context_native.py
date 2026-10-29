@@ -12,7 +12,7 @@ class NativeContextProcessor(OnDemandProcessor):
         require(condition_id in {"N0", "N0Z"}, "native_context_condition")
         kwargs.pop("mode", None)
         super().__init__(local_generate, mode="h0", case_id=case_id, **kwargs)
-        require(type(max_outer_requests) is int and max_outer_requests > 0, "native_invalid_outer_budget")
+        require(max_outer_requests is None or (type(max_outer_requests) is int and max_outer_requests > 0), "native_invalid_outer_budget")
         self.condition_id = condition_id
         self.max_outer_requests = max_outer_requests
         self.stats["zero_argument_calls_rewritten"] = 0
@@ -39,7 +39,7 @@ class NativeContextProcessor(OnDemandProcessor):
             self.lock.release()
 
     def _generate_locked(self, request):
-        require(self.stats["outer_requests"] < self.max_outer_requests, "native_outer_query_limit")
+        require(self.max_outer_requests is None or self.stats["outer_requests"] < self.max_outer_requests, "native_outer_query_limit")
         # Capture the original business event and emit exactly one final event.
         captured = []
         original_record = self.record

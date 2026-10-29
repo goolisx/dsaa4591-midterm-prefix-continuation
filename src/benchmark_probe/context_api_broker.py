@@ -37,7 +37,9 @@ def atomic(path, value):
     try:
         os.fchmod(fd, 0o600)
         with os.fdopen(fd, "w") as stream:
-            json.dump(value, stream, ensure_ascii=False, sort_keys=True, allow_nan=False)
+            # Encode once with the C encoder instead of thousands of tiny writes.
+            # Preserve the exact JSON format and synchronous durable commit.
+            stream.write(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False))
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(name, path)
@@ -76,6 +78,10 @@ def private_recorder(path, *, sanitize=None):
 
 class IncrementalLedger:
     """Durable nested exposure caps; unbound prepared reservations remain held."""
+    @property
+    def accounting_only(self):
+        return getattr(self.shared, 'accounting_only', False)
+
     def __init__(self, shared, path, *, limit_usd="0.20", smoke_limit_usd="0.02"):
         self.shared, self.path = shared, Path(path)
         self.limit, self.smoke_limit = _money(limit_usd), _money(smoke_limit_usd)
@@ -102,13 +108,38 @@ class IncrementalLedger:
             os.close(fd)
 
     def _load(self):
+        stamp = self.path.stat()
+        stamp = (stamp.st_ino, stamp.st_size, stamp.st_mtime_ns, stamp.st_ctime_ns)
+        if getattr(self.shared, 'cache_reads', False) and getattr(self, '_cached_stamp', None) == stamp:
+            return {**self._cached_data, 'rows': list(self._cached_data['rows'])}
         data = json.loads(self.path.read_text())
         if (data.get("version") != 1 or _money(data["limit_usd"]) != self.limit
                 or _money(data["smoke_limit_usd"]) != self.smoke_limit
                 or data.get("shared_ledger_path") != str(self.shared.path.resolve())
                 or not isinstance(data.get("rows"), list)):
             raise TransportError("broker_scope_invalid")
+        if getattr(self.shared, 'cache_reads', False):
+            self._cached_stamp, self._cached_data = stamp, data
+            self._attempt_ids = {(r.get('stage'), r.get('request_id')) for r in data['rows']}
+            return {**data, 'rows': list(data['rows'])}
         return data
+
+    def _save(self, data):
+        self._cached_stamp = None
+        atomic(self.path, data)
+        if getattr(self.shared, 'cache_reads', False):
+            s = self.path.stat()
+            self._cached_stamp = (s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+            self._cached_data = data
+            self._attempt_ids = {(r.get('stage'), r.get('request_id')) for r in data['rows']}
+
+    def recovery_facts(self, since):
+        """Read only the release's rows; retain unknown-charge recovery policy."""
+        with self.locked():
+            data = self._load()
+            rows = deepcopy(data['rows'][since:])
+            shared = self.shared.reservation_subset({r.get('reservation_id') for r in rows})
+            return {}, shared, rows
 
     def _totals(self, data):
         shared = self.shared.snapshot()
@@ -128,7 +159,9 @@ class IncrementalLedger:
                 held += amount
                 if row["stage"] == "smoke":
                     smoke_held += amount
-        return {**data, "spent_usd": str(spent), "held_usd": str(held),
+        return {**data, "budget_policy": getattr(self.shared, 'budget_policy', 'bounded-v1'),
+            "financial_admission_enforced": not self.accounting_only,
+            "spent_usd": str(spent), "held_usd": str(held),
             "available_usd": str(max(Decimal(0), self.limit - spent - held)),
             "smoke_spent_usd": str(smoke_spent), "smoke_held_usd": str(smoke_held),
             "smoke_available_usd": str(max(Decimal(0), self.smoke_limit - smoke_spent - smoke_held)),
@@ -136,7 +169,8 @@ class IncrementalLedger:
 
     def snapshot(self):
         with self.locked():
-            return self._totals(self._load())
+            value = self._totals(self._load())
+            return deepcopy(value) if getattr(self.shared, 'cache_reads', False) else value
 
     @contextlib.contextmanager
     def request_scope(self, stage, request_id):
@@ -155,25 +189,58 @@ class IncrementalLedger:
             raise TransportError("broker_scope_request_context_missing")
         with self.locked():
             data = self._load()
-            totals = self._totals(data)
-            if (amount > Decimal(totals["available_usd"]) or
+            # A request attempt cannot acquire a second reservation, including
+            # after a crash between the scope preparation and shared binding.
+            request_id = getattr(self.local, "request_id", None)
+            duplicate = ((stage, request_id) in self._attempt_ids if getattr(self.shared, 'cache_reads', False)
+                         else any(r.get("request_id") == request_id and r.get("stage") == stage for r in data["rows"]))
+            if getattr(self, "strict_attempt_ids", False) and duplicate:
+                raise TransportError("broker_reservation_attempt_already_prepared")
+            totals = None if self.accounting_only else self._totals(data)
+            guard=getattr(self,'acceptance_guard',None)
+            if guard is not None and not self.accounting_only:
+                if 'allowed_run_ids' in guard and str(request_id).split('|',1)[0] not in guard['allowed_run_ids']:
+                    raise TransportError('request_outside_frozen_release')
+                if payload_sha256 and payload_sha256 in guard.get('unknown_payload_hashes',()):
+                    raise TransportError('historical_unknown_payload_quarantined')
+                shared=self.shared.snapshot()['reservations']
+                new=[v for k,v in shared.items() if k not in guard['baseline_reservation_ids']]
+                if guard.get('unknown_charge_action','stop')=='wait' and payload_sha256 and any(v['status']=='unknown' and v.get('payload_sha256')==payload_sha256 for v in shared.values()):
+                    raise TransportError('unknown_payload_quarantined')
+                if guard.get('unknown_charge_action','stop')=='stop' and any(v['status']=='unknown' for v in new):
+                    raise TransportError('acceptance_first_unknown_stop')
+                exposure=sum((Decimal(v['cost_usd'] if v['status']=='settled' else v['reserved_usd']) for v in new),Decimal(0))
+                if exposure+amount>Decimal(guard['max_exposure_usd']):
+                    raise CostLimitExceeded('acceptance_exposure_cap_before_call')
+                if guard.get('max_unresolved_exposure_usd') is not None:
+                    # Serialized by the scope lock and the singleton account
+                    # owner; include in-flight reservations, not just unknowns.
+                    unresolved=sum((Decimal(v['reserved_usd']) for v in new if v['status']!='settled'),Decimal(0))
+                    if unresolved+amount>Decimal(guard['max_unresolved_exposure_usd']):
+                        raise TransportError('unresolved_exposure_cap_before_call')
+            if not self.accounting_only and (amount > Decimal(totals["available_usd"]) or
                     stage == "smoke" and amount > Decimal(totals["smoke_available_usd"])):
                 raise CostLimitExceeded("broker_incremental_cost_limit_before_call")
             row = {"stage": stage, "request_id": self.local.request_id,
                 "reserved_usd": str(amount), "status": "prepared", "reservation_id": None,
                 "payload_sha256": payload_sha256}
             data["rows"].append(row)
-            atomic(self.path, data)
+            self._save(data)
             try:
                 reservation = self.shared.reserve(amount, endpoint=endpoint, payload_sha256=payload_sha256)
             except CostLimitExceeded as exc:
                 if exc.code == "cost_limit_before_call":
-                    row["status"] = "denied"
-                    atomic(self.path, data)
+                    data = self._load()
+                    data['rows'][-1] = dict(data['rows'][-1], status='denied')
+                    self._save(data)
                 raise
-            row.update(status="bound", reservation_id=reservation)
-            atomic(self.path, data)
+            data = self._load()
+            data['rows'][-1] = dict(data['rows'][-1], status='bound', reservation_id=reservation)
+            self._save(data)
             return reservation
+
+    def confirm_not_sent(self, reservation_id):
+        self.shared.confirm_not_sent(reservation_id)
 
     def mark_unknown(self, reservation_id):
         self.shared.mark_unknown(reservation_id)
@@ -186,7 +253,7 @@ class BrokerEngine:
     def __init__(self, state_dir, ledger, route_decide, context_decide, *,
                  clock=time.time, set_timeout=None, sanitize_diagnostics=None,
                  max_inflight=1, experiment_id=EXPERIMENT_ID, authority_namespace=None,
-                 set_deadline=None):
+                 set_deadline=None, authority_fd=None):
         if type(max_inflight) is not int or not 1 <= max_inflight <= 8:
             raise ValueError("invalid_broker_concurrency")
         if authority_namespace is not None and re.fullmatch(r"[a-z0-9-]{1,80}", authority_namespace) is None:
@@ -199,8 +266,13 @@ class BrokerEngine:
         try:
             fcntl.flock(self._singleton, fcntl.LOCK_EX | fcntl.LOCK_NB)
             shared_path = ledger.shared.path.resolve()
-            self._authority = os.open(str(shared_path) + ".context-broker-owner.lock",
-                                      os.O_CREAT | os.O_RDWR, 0o600)
+            authority_lock = str(shared_path) + ".context-broker-owner.lock"
+            self._authority = (os.open(authority_lock, os.O_CREAT | os.O_RDWR, 0o600)
+                               if authority_fd is None else authority_fd)
+            if authority_fd is not None:
+                expected_stat, actual_stat = os.stat(authority_lock), os.fstat(authority_fd)
+                if (expected_stat.st_dev,expected_stat.st_ino)!=(actual_stat.st_dev,actual_stat.st_ino):
+                    raise ValueError('broker_authority_fd_mismatch')
             fcntl.flock(self._authority, fcntl.LOCK_EX | fcntl.LOCK_NB)
             # The active-owner lock alone cannot protect a pilot across a
             # restart: a new scope path would reset .20/.02, while a new state
@@ -241,6 +313,9 @@ class BrokerEngine:
         self.set_deadline = set_deadline
         self.sanitize_diagnostics = sanitize_diagnostics
         self.state_lock, self.inflight = threading.Lock(), threading.BoundedSemaphore(max_inflight)
+        self.recovery = None
+        self.recovery_fault = False
+        self.active_requests = set()
 
     def close(self):
         if self._singleton is not None:
@@ -285,6 +360,36 @@ class BrokerEngine:
             raise ValueError("broker_deadline_exceeds_episode_cap")
         return digest(envelope)
 
+    def _complete_recovery(self, ticket, **result):
+        # Never overwrite an already durable provider result if control telemetry
+        # fails. Stop new admission instead; crash restart handles outstanding tickets.
+        try:
+            self.recovery.complete(ticket, **result)
+        except Exception:
+            self.recovery_fault = True
+
+    def lookup(self, query):
+        """Authenticated read-only request lookup; never invokes a callback."""
+        if not isinstance(query, dict) or set(query) != {"run_id", "request_id", "request_sha256"}:
+            raise ValueError("invalid_lookup")
+        for name in ("run_id", "request_id"):
+            if not isinstance(query[name], str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,200}", query[name]):
+                raise ValueError("invalid_lookup_identity")
+        if not isinstance(query["request_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", query["request_sha256"]):
+            raise ValueError("invalid_lookup_hash")
+        identity = query["run_id"] + "|" + query["request_id"]
+        path = self.path / (digest(identity) + ".json")
+        with self.state_lock:
+            if not path.exists():
+                return {"ok":False, "error":{"code":"broker_request_not_found"}}
+            row = json.loads(path.read_text())
+            if row["request_sha256"] != query["request_sha256"]:
+                return {"ok":False, "error":{"code":"broker_request_id_payload_conflict"}}
+            if row["status"] in {"done", "unknown"} and "result" in row:
+                return deepcopy(row["result"])
+            code = "broker_request_pending" if identity in self.active_requests else "broker_request_unresolved_no_resend"
+            return {"ok":False, "error":{"code":code, "charge_unknown":True}}
+
     def decide(self, envelope):
         request_hash = self._validate(envelope)
         identity = envelope["run_id"] + "|" + envelope["request_id"]
@@ -297,15 +402,26 @@ class BrokerEngine:
                 if row["status"] == "done":
                     return deepcopy(row["result"])
                 return {"ok": False, "error": {"code": "broker_request_unresolved_no_resend", "charge_unknown": True}}
+            ticket = None
+            if self.recovery_fault:
+                return {"ok":False,"error":{"code":"broker_recovery_review","reason":"circuit_persistence_failed"}}
+            if self.recovery is not None:
+                ticket, denied = self.recovery.admit()
+                if denied:
+                    return {"ok":False, "error":{**denied, "charge_unknown":False}}
             row = {"request_sha256": request_hash, "status": "queued", "envelope": envelope,
                    "created_unix_s": self.clock()}
             atomic(path, row)
+            self.active_requests.add(identity)
         remaining = envelope["deadline_epoch"] - self.clock()
         acquired = remaining > 0 and self.inflight.acquire(timeout=remaining)
         if not acquired:
             result = {"ok": False, "error": {"code": "broker_deadline_before_send", "charge_unknown": False}}
             row.update(status="done", result=result)
             atomic(path, row)
+            self.active_requests.discard(identity)
+            if ticket:
+                self._complete_recovery(ticket, ok=False, code="broker_deadline_before_send")
             return result
         try:
             remaining = envelope["deadline_epoch"] - self.clock()
@@ -326,6 +442,9 @@ class BrokerEngine:
                 "provider_and_bridge_elapsed_seconds": self.clock() - row["sent_unix_s"]}}
             row.update(status="done", completed_unix_s=self.clock(), result=result)
             atomic(path, row)
+            if ticket:
+                self._complete_recovery(ticket, ok=True)
+                ticket = None
             return deepcopy(result)
         except Exception as exc:
             error = {"code": getattr(exc, "code", "broker_callback_failed"),
@@ -335,6 +454,8 @@ class BrokerEngine:
                 "timed_out": bool(getattr(exc, "timed_out", False)),
                 "recovery_attempt_ids": getattr(exc, "recovery_attempt_ids", []),
                 "unresolved_prior_reservation_ids": getattr(exc, "unresolved_prior_reservation_ids", [])}
+            from benchmark_probe.wait_all_recovery import fault_metadata
+            error.update(fault_metadata(exc))
             # A failed/unvalidated response is never sent again for this ID.
             # Unknown ledger reservations survive independently of this receipt.
             result = {"ok": False, "error": error}
@@ -344,15 +465,20 @@ class BrokerEngine:
             private = {"status_code": getattr(exc, "status_code", None),
                 "provider_error": getattr(exc, "provider_error", {}) or {},
                 "response": getattr(exc, "response", None),
-                "record_failed": bool(getattr(exc, "record_failed", False))}
+                "record_failed": bool(getattr(exc, "record_failed", False)),
+                "diagnostics": getattr(exc, "diagnostics", {})}
             if self.sanitize_diagnostics:
                 private = self.sanitize_diagnostics(private)
             row["private_provider_diagnostics"] = _safe_record(private)
             row.update(status="unknown" if error["charge_unknown"] else "done",
                        completed_unix_s=self.clock(), result=result)
             atomic(path, row)
+            if ticket:
+                self._complete_recovery(ticket, ok=False, code=error["code"], status_code=private["status_code"])
+                ticket = None
             return result
         finally:
+            self.active_requests.discard(identity)
             self.inflight.release()
 
 
@@ -375,26 +501,60 @@ def make_server(engine, token, port):
         def do_GET(self):
             if not self._authenticated():
                 return self._reply(401, {"ok": False, "error": {"code": "broker_unauthorized"}})
-            if self.path != "/status":
+            if self.path not in {"/status", "/status/summary"}:
                 return self._reply(404, {"ok": False, "error": {"code": "broker_not_found"}})
+            ledger = engine.ledger.snapshot()
+            if self.path == "/status/summary":
+                ledger["row_count"] = len(ledger.pop("rows"))
             return self._reply(200, {"ok": True, "global_inflight_limit": engine.max_inflight,
-                "ledger": engine.ledger.snapshot()})
+                "ledger": ledger,
+                "recovery": ({"mode":"review","reason":"circuit_persistence_failed"} if engine.recovery_fault
+                             else engine.recovery.snapshot() if engine.recovery else None)})
 
         def do_POST(self):
             if not self._authenticated():
                 return self._reply(401, {"ok": False, "error": {"code": "broker_unauthorized"}})
-            if self.path != "/decide":
+            if self.path not in {"/decide", "/lookup", "/clocked/submit", "/clocked/lookup", "/clocked/poll", "/clocked/wait", "/dispatch/claim", "/dispatch/release", "/dispatch/renew", "/recovery/recheck"}:
                 return self._reply(404, {"ok": False, "error": {"code": "broker_not_found"}})
             try:
                 length = int(self.headers.get("Content-Length", "-1"))
                 if not 0 < length <= 16 * 1024 * 1024:
                     raise ValueError()
                 envelope = json.loads(self.rfile.read(length))
-                result = engine.decide(envelope)
-                self._reply(200 if result["ok"] else 409, result)
+                if self.path.startswith('/clocked/'):
+                    from benchmark_probe import clocked_broker
+                    if not hasattr(engine, 'clocked_live'):
+                        raise ValueError('clocked_broker_not_enabled')
+                    result=(clocked_broker.submit(engine,envelope) if self.path.endswith('/submit') else
+                            clocked_broker.wait_result(engine,envelope) if self.path.endswith('/wait') else
+                            clocked_broker.lookup(engine,envelope,keepalive=self.path.endswith('/poll')))
+                    if getattr(engine,'result_notifications',False):result['_result_notifications']=True
+                elif self.path == '/recovery/recheck':
+                    if envelope != {} or engine.recovery_fault or not hasattr(engine.recovery, 'recheck'):
+                        raise ValueError('wait_all_recheck_required')
+                    result = {'ok':True, 'recovery':engine.recovery.recheck()}
+                elif self.path.startswith("/dispatch/"):
+                    if engine.recovery is None or engine.recovery_fault:
+                        raise ValueError("dispatch_requires_recovery_broker")
+                    if set(envelope)!={"slot_id","owner_id"}:
+                        raise ValueError("invalid_dispatch_identity")
+                    action=(engine.recovery.dispatch_claim if self.path.endswith("/claim") else
+                            engine.recovery.dispatch_renew if self.path.endswith('/renew') else engine.recovery.dispatch_release)
+                    result={"ok":True, **action(**envelope)}
+                else:
+                    result = engine.lookup(envelope) if self.path == "/lookup" else engine.decide(envelope)
             except Exception:
-                self._reply(400, {"ok": False, "error": {"code": "broker_invalid_request"}})
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+                result = {"ok": False, "error": {"code": "broker_invalid_request"}}
+            # A disconnected worker does not turn a saved success into an error.
+            try:
+                self._reply(200 if result["ok"] else 409, result)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+    class Server(ThreadingHTTPServer):
+        # Long polls and submit connections can overlap. This is the TCP accept
+        # backlog, not additional inference capacity or paid-task concurrency.
+        request_queue_size = 64 if getattr(engine,'result_notifications',False) else 5
+    server = Server(("127.0.0.1", port), Handler)
     server.daemon_threads = True
     return server
 

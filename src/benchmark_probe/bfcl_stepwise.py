@@ -181,7 +181,7 @@ def make_handler(upstream, scratch, processor, record, plan, clock=time.monotoni
             self.tool_feedback = set()
 
         def _query_FC(self, data):
-            if self.calls >= plan["limits"]["max_outer_requests"]:
+            if plan["limits"]["max_outer_requests"] is not None and self.calls >= plan["limits"]["max_outer_requests"]:
                 raise old.ProbeStop("outer_query_limit")
             request = {"messages": deepcopy(data["message"]), "tools": deepcopy(data["tools"]),
                        "max_output_tokens": plan["sampling"]["max_output_tokens"],
@@ -202,7 +202,11 @@ def make_handler(upstream, scratch, processor, record, plan, clock=time.monotoni
             response = processor.generate(request)
             record("bfcl_agent_response", {"outer_request_index": ordinal, "response": response})
             return response, clock() - started
-    return StepwiseBridge(), scorer
+    handler = StepwiseBridge()
+    if plan.get("execution_policy") == "official-turns-durable-v1":
+        from benchmark_probe.bfcl_closeout import install
+        install(handler, upstream, Path(scratch).parent, record)
+    return handler, scorer
 
 
 def _summary(plan):

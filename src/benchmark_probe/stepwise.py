@@ -251,7 +251,7 @@ class StepwiseProcessor(OnDemandProcessor):
                 "stepwise_unsupported_fill_instruction_policy")
         require(fill_instruction_policy == "legacy-fill-v1" or mode.startswith("rf_"),
                 "stepwise_fill_instruction_rf_only")
-        require(type(max_outer_requests) is int and max_outer_requests > 0,
+        require(max_outer_requests is None or (type(max_outer_requests) is int and max_outer_requests > 0),
                 "stepwise_invalid_outer_budget")
         super().__init__(local_generate, mode="jev" if mode.endswith("_jev") else "self",
             case_id=case_id, record=record, jev_decide=jev_decide,
@@ -510,7 +510,7 @@ class StepwiseProcessor(OnDemandProcessor):
             require(not self.stats["failed"], "processor_failed_no_resume")
             self._request(request)
             self._deadline()
-            require(self.stats["outer_requests"] < self.max_outer_requests, "stepwise_outer_request_limit")
+            require(self.max_outer_requests is None or self.stats["outer_requests"] < self.max_outer_requests, "stepwise_outer_request_limit")
             ordinal = self.stats["outer_requests"]
             self.stats["outer_requests"] += 1
             self.stats["selection_boundaries"] += 1

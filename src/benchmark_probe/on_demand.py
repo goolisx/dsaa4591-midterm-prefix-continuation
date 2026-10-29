@@ -171,6 +171,8 @@ class OnDemandProcessor:
             self.record(kind, deepcopy(value))
 
     def remaining_seconds(self):
+        if getattr(self,'task_clock',None) is not None:
+            return self.task_clock.remaining()
         return max(0., self.deadline_seconds - (self.clock() - self.started))
 
     def _deadline(self):
@@ -262,8 +264,10 @@ class OnDemandProcessor:
                 usage.setdefault("completion_tokens", exc.generated_tokens)
             cost = getattr(exc, "cost_usd", None)
             self._account_usage(usage, external, cost)
+            from benchmark_probe.wait_all_recovery import fault_metadata
             self._emit("processor_call_failed", {"call_id": number, "role": role, "external": external,
                 "error_type": type(exc).__name__, "code": getattr(exc, "code", None),
+                "fault": fault_metadata(exc),
                 "usage": usage, "cost_usd": str(cost) if cost is not None else None,
                 "elapsed_seconds": self.clock() - start})
             raise

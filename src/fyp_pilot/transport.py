@@ -20,6 +20,7 @@ https://openrouter.ai/api/v1/models?output_modalities=decisions
 from __future__ import annotations
 
 import contextlib
+from copy import deepcopy
 import fcntl
 import hashlib
 import json
@@ -28,6 +29,7 @@ import socket
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from dataclasses import dataclass
@@ -38,6 +40,7 @@ from typing import Any, Callable, Mapping
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
+GENERATION_URL = "https://openrouter.ai/api/v1/generation"
 MILLION = Decimal(1_000_000)
 DEFAULT_INPUT_OVERHEAD = 4096
 MAX_RESPONSE_BYTES = 16 * 1024 * 1024
@@ -102,8 +105,9 @@ class TransportError(RuntimeError):
                  cost_usd: str | None = None, provider_error: dict | None = None,
                  response: dict | None = None, response_headers: dict | None = None,
                  recovery_attempt_ids: list | None = None,
-                 unresolved_prior_reservation_ids: list | None = None):
+                 unresolved_prior_reservation_ids: list | None = None, diagnostics: dict | None = None):
         super().__init__(code)
+        self.diagnostics = diagnostics or {}
         self.code = code
         self.reservation_id = reservation_id
         self.status_code = status_code
@@ -125,11 +129,18 @@ class CostLimitExceeded(TransportError):
 class CostLedger:
     """Atomic JSON state guarded by a separate flock file (Unix platforms).
 
-    All monetary values are decimal strings. Reopening cannot reset the limit,
-    outstanding reservations, or a freeze. There is deliberately no automatic
-    release/reconciliation method for unknown charges.
+    All monetary values are decimal strings. Reopening cannot reset historical
+    limits, outstanding estimates, or a freeze. Explicit accounting-only policy
+    records costs and unresolved estimates without financial admission limits;
+    the historical fields are retained as evidence, not enforced by that policy.
     """
-    def __init__(self, path: str | Path, limit_usd: Any = "4.50"):
+    def __init__(self, path: str | Path, limit_usd: Any = "4.50", *, budget_policy="bounded-v1", cache_reads=False):
+        if budget_policy not in {"bounded-v1", "accounting-only-v1"}:
+            raise ValueError("invalid_budget_policy")
+        self.budget_policy = budget_policy
+        self.accounting_only = budget_policy == "accounting-only-v1"
+        self.cache_reads = cache_reads
+        self._cache = self._cache_stamp = self._cache_totals = None
         self.path = Path(path)
         self.lock_path = self.path.with_name(self.path.name + ".lock")
         self.limit = _money(limit_usd)
@@ -153,6 +164,9 @@ class CostLedger:
             os.close(fd)
 
     def _load(self) -> dict:
+        if self.cache_reads and self._cache_stamp == self._stamp():
+            # Only the row being changed is copied by the mutation methods.
+            return {**self._cache, "reservations": dict(self._cache["reservations"])}
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if data["version"] != 1 or _money(data["limit_usd"]) != self.limit:
@@ -167,9 +181,21 @@ class CostLedger:
                     _money(row["cost_usd"])
         except (OSError, ValueError, TypeError, KeyError):
             raise TransportError("ledger_invalid_or_limit_mismatch") from None
+        if self.cache_reads:
+            self._cache, self._cache_stamp = data, self._stamp()
+            self._cache_totals = self._totals(data)
+            return {**data, "reservations": dict(data["reservations"])}
         return data
 
+    def _stamp(self):
+        s = self.path.stat()
+        return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+
     def _save(self, data: dict) -> None:
+        prior = self._cache
+        totals = self._cache_totals
+        # Failed writes must never leave an uncommitted in-memory state visible.
+        self._cache = self._cache_stamp = self._cache_totals = None
         fd, name = tempfile.mkstemp(prefix=self.path.name + ".", dir=self.path.parent)
         try:
             with os.fdopen(fd, "wb") as stream:
@@ -185,6 +211,21 @@ class CostLedger:
         finally:
             if os.path.exists(name):
                 os.unlink(name)
+        if self.cache_reads:
+            if prior is not None and totals is not None:
+                spent, held = totals
+                for key in prior["reservations"].keys() | data["reservations"].keys():
+                    before, after = prior["reservations"].get(key), data["reservations"].get(key)
+                    if before is after:
+                        continue
+                    for row, sign in ((before, -1), (after, 1)):
+                        if row is None: continue
+                        if row["status"] == "settled": spent += sign * _money(row["cost_usd"])
+                        else: held += sign * _money(row["reserved_usd"])
+                totals = spent, held
+            else:
+                totals = self._totals(data)
+            self._cache, self._cache_stamp, self._cache_totals = data, self._stamp(), totals
 
     @staticmethod
     def _totals(data: dict) -> tuple[Decimal, Decimal]:
@@ -197,9 +238,17 @@ class CostLedger:
     def snapshot(self) -> dict:
         with self._locked():
             data = self._load()
-            spent, held = self._totals(data)
-            return {**data, "spent_usd": str(spent), "held_usd": str(held),
+            spent, held = self._cache_totals if self.cache_reads else self._totals(data)
+            return {**(deepcopy(data) if self.cache_reads else data), "budget_policy": self.budget_policy,
+                    "financial_admission_enforced": not self.accounting_only,
+                    "spent_usd": str(spent), "held_usd": str(held),
                     "available_usd": str(max(Decimal(0), self.limit - spent - held))}
+
+    def reservation_subset(self, ids):
+        """Exact rows under the original file lock, without a full snapshot."""
+        with self._locked():
+            data = self._load()
+            return {key: deepcopy(data['reservations'][key]) for key in ids if key in data['reservations']}
 
     def reserve(self, cost_usd: Any, *, endpoint: str,
                 payload_sha256: str | None = None) -> str:
@@ -211,24 +260,38 @@ class CostLedger:
             raise ValueError("Invalid payload hash")
         with self._locked():
             data = self._load()
-            spent, held = self._totals(data)
-            if data["frozen"] or spent + held + amount > self.limit:
+            spent, held = ((Decimal(0), Decimal(0)) if self.accounting_only else
+                           self._cache_totals if self.cache_reads else self._totals(data))
+            if not self.accounting_only and (data["frozen"] or spent + held + amount > self.limit):
                 raise CostLimitExceeded("cost_limit_before_call")
             reservation_id = uuid.uuid4().hex
             data["reservations"][reservation_id] = {
                 "reserved_usd": str(amount), "status": "reserved", "endpoint": endpoint,
                 "payload_sha256": payload_sha256, "created_unix_s": time.time(),
             }
+            if self.accounting_only:
+                data["reservations"][reservation_id]["budget_policy"] = self.budget_policy
             self._save(data)
             return reservation_id
 
     def mark_unknown(self, reservation_id: str) -> None:
         with self._locked():
             data = self._load()
-            row = data["reservations"][reservation_id]
+            row = data["reservations"][reservation_id] = dict(data["reservations"][reservation_id])
             if row["status"] != "settled":
                 row["status"] = "unknown"
                 self._save(data)
+
+    def confirm_not_sent(self, reservation_id):
+        """Resolve only the current reserved attempt with positive pre-send proof."""
+        with self._locked():
+            data = self._load()
+            row = data["reservations"][reservation_id] = dict(data["reservations"][reservation_id])
+            if row["status"] != "reserved":
+                raise TransportError("not_sent_requires_reserved_attempt")
+            row.update(status="settled", cost_usd="0", usage={},
+                       cost_source="instrumented_connection_not_sent", settled_unix_s=time.time())
+            self._save(data)
 
     def settle(self, reservation_id: str, cost_usd: Any, *, usage: dict,
                source: str, bound_violated: bool = False) -> None:
@@ -240,16 +303,18 @@ class CostLedger:
                       if k in {"input_tokens", "output_tokens"}}
         with self._locked():
             data = self._load()
-            row = data["reservations"][reservation_id]
+            row = data["reservations"][reservation_id] = dict(data["reservations"][reservation_id])
             if row["status"] == "settled":
                 raise TransportError("reservation_already_settled", reservation_id=reservation_id)
             overrun = amount > _money(row["reserved_usd"]) or bound_violated
             row.update(status="settled", cost_usd=str(amount), usage=safe_usage,
                        cost_source=source, settled_unix_s=time.time())
-            if overrun:
+            if overrun and not self.accounting_only:
                 data["frozen"] = True
+            if self.accounting_only:
+                row["estimate_exceeded"] = overrun
             self._save(data)
-        if overrun:
+        if overrun and not self.accounting_only:
             raise CostLimitExceeded("reservation_bound_exceeded", reservation_id=reservation_id,
                                     usage=safe_usage, cost_usd=str(amount))
 
@@ -263,7 +328,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class OpenRouterClient:
     def __init__(self, *, ledger: CostLedger, api_key: str | None = None,
                  timeout_s: float = 120, input_overhead_tokens: int = DEFAULT_INPUT_OVERHEAD,
-                 opener: Callable | None = None):
+                 opener: Callable | None = None, diagnose_connection: bool = False):
         key = api_key if api_key is not None else os.environ.get("OPENROUTER_API_KEY")
         if not isinstance(key, str) or not key.strip() or "\n" in key or "\r" in key:
             raise ValueError("OPENROUTER_API_KEY is missing or invalid")
@@ -272,10 +337,19 @@ class OpenRouterClient:
         self._key = key
         self.ledger = ledger
         self.timeout_s = timeout_s
+        self.io_deadline_monotonic = None  # Opt-in v4; old frozen behavior stays unchanged.
+        self.reconcile_decision_document = False  # Opt-in v5, one read-only lookup.
+        self.readonly_reconciliation_wait = False  # Explicit wait policy only; never POST replay.
+        self.decision_delivery_policy = 'verified-billing-v1'
+        self.deferred_billing = None
+        self.request_session_id = None  # Observability only, never an idempotency claim.
+        self.http_exchange = None  # Opt-in reusable owned process pool.
         self.input_overhead_tokens = _count(input_overhead_tokens)
         if self.input_overhead_tokens < DEFAULT_INPUT_OVERHEAD:
             raise ValueError("Input overhead may only be increased")
-        self._open = opener or urllib.request.build_opener(_NoRedirect()).open
+        from fyp_pilot.transport_diagnostics import DiagnosticHTTPSHandler
+        handlers = [_NoRedirect()] + ([DiagnosticHTTPSHandler()] if diagnose_connection else [])
+        self._open = opener or urllib.request.build_opener(*handlers).open
 
     def input_bound(self, payload: Mapping) -> int:
         """Dollar-reservation bound; not the experiment's tokenizer context cap."""
@@ -412,13 +486,86 @@ class OpenRouterClient:
             raise ValueError("Missing cost and token usage")
         return usage, pricing.cost(inp, out), "usage_at_list_price"
 
+    def _reconcile_document(self, error, body):
+        from fyp_pilot.deadline_http import exchange,DeadlineHTTPError
+        from fyp_pilot.response_reconciliation import decision_candidate,verify_generation
+        candidate=decision_candidate(error.raw,body) if error.status==200 else None
+        if candidate is None:raise error
+        network_types={'http.client.IncompleteRead','http.client.RemoteDisconnected',
+                       'builtins.ConnectionResetError','builtins.ConnectionAbortedError',
+                       'ssl.SSLEOFError','ssl.SSLZeroReturnError',
+                       'aiohttp.client_exceptions.ClientPayloadError',
+                       'aiohttp.client_exceptions.ServerDisconnectedError',
+                       'aiohttp.client_exceptions.ClientConnectionResetError'}
+        if not error.timed_out and not any(x.get('type') in network_types for x in error.evidence.get('exception_chain',[])):
+            raise error  # Do not hide a local implementation failure behind lookup.
+        evidence=error.evidence
+        evidence['provider_generation_id']=self._redact_error(candidate['id'])
+        evidence['provider_name']=self._redact_error(candidate['provider'])
+        evidence['candidate_usage']=candidate['usage']
+        if self.decision_delivery_policy=='validated-document-v1':
+            if not getattr(self.ledger,'accounting_only',False) or self.deferred_billing is None:
+                raise ValueError('deferred_delivery_requires_accounting_only_and_durable_verifier')
+            if not evidence.get('process_reaped'):
+                raise error
+            evidence.update(completion_source='validated_complete_json_deferred_billing',
+                            http_framing_completed=False,
+                            response_sha256=hashlib.sha256(error.raw).hexdigest(),
+                            billing_status='pending_verification')
+            return error.status,error.headers,error.raw,evidence
+        lookup={'method':'GET','generation_id':self._redact_error(candidate['id']),
+                'status':'not_started','inference_resends':0}
+        evidence['readonly_reconciliation']=lookup
+        # All network activity, including the read-only lookup, shares the
+        # original monotonic deadline. Closing/reaping precedes this GET.
+        deadline=min(self.io_deadline_monotonic,time.monotonic()+(30 if self.readonly_reconciliation_wait else 10))
+        if deadline-time.monotonic()<.25:
+            lookup['status']='deadline_exhausted';raise error
+        req=urllib.request.Request(GENERATION_URL+'?'+urllib.parse.urlencode({'id':candidate['id']}),
+            method='GET',headers={'Authorization':'Bearer '+self._key,'Accept':'application/json'})
+        start=time.monotonic()
+        lookup['attempts']=[]
+        for delay in ((0,1,2,4,8,8) if self.readonly_reconciliation_wait else (0,)):
+            if deadline-time.monotonic()<delay+.25:
+                lookup['status']='deadline_exhausted';break
+            if delay:time.sleep(delay)
+            attempt={'number':len(lookup['attempts'])+1,'wait_before_s':delay,'method':'GET'}
+            lookup['attempts'].append(attempt);retryable=False
+            try:
+                status,headers,raw,io=exchange(req,deadline=min(deadline,time.monotonic()+10),operation_timeout=10,
+                    max_bytes=131072,redact=self._redact_error)
+                attempt.update(http_status=status,response_headers=headers,io=io,
+                               response_sha256=hashlib.sha256(raw).hexdigest())
+                lookup.update({k:v for k,v in attempt.items() if k not in {'number','wait_before_s','method'}})
+                retryable=status in {404,429,503,529}
+                if status!=200:raise ValueError('generation_lookup_non_200')
+                record=verify_generation(candidate,raw)
+                lookup.update(status='verified',record=self._redact_error(record))
+                lookup.pop('error',None);lookup.pop('error_type',None)
+                break
+            except Exception as exc:
+                attempt.update(error_type=type(exc).__name__,error=self._redact_error(str(exc)))
+                lookup.update(status='failed',error_type=type(exc).__name__,error=attempt['error'])
+                if isinstance(exc,DeadlineHTTPError):
+                    attempt['io']=lookup['io']=exc.evidence;retryable=True
+                if not retryable:break
+        lookup['elapsed_s']=time.monotonic()-start
+        if lookup['status']!='verified':raise error from None
+        evidence['completion_source']='complete_json_and_verified_generation_receipt'
+        evidence['http_framing_completed']=False
+        return error.status,error.headers,error.raw,evidence
+
     def _post(self, endpoint: str, body: dict, pricing: TokenPricing,
               output_bound: int, max_input_tokens: int | None) -> dict:
+        preparation_start = time.monotonic()
         encoded = _json_bytes(body)
-        required_bound = self.input_bound(body)
+        required_bound = (len(encoded)+self.input_overhead_tokens if getattr(self.ledger,'efficient_serialization',False)
+                          else self.input_bound(body))
         input_bound = required_bound if max_input_tokens is None else _count(max_input_tokens)
-        if input_bound < required_bound:
+        if input_bound < required_bound and not getattr(self.ledger, 'accounting_only', False):
             raise ValueError("Input bound is below full UTF-8 JSON plus framing overhead")
+        if getattr(self.ledger, 'accounting_only', False):
+            input_bound = max(input_bound, required_bound)  # Estimate only; no admission veto.
         if (body["model"] == "openai/gpt-5.5" and input_bound > 272_000 and
                 (pricing.input_per_million < 10 or pricing.output_per_million < 45)):
             raise ValueError("Input bound requires the GPT-5.5 long-context price tier")
@@ -430,48 +577,102 @@ class OpenRouterClient:
                                              "Authorization": "Bearer " + self._key,
                                              "Content-Type": "application/json",
                                              "Accept": "application/json"})
+        if self.request_session_id:
+            request.add_header('X-Session-Id',self.request_session_id)
         start = time.monotonic()
+        io_evidence = {}
         status = None
         response_headers = {}
         raw, parsed = b"", None
+        phase = "connect_or_send"
         try:
-            try:
-                response = self._open(request, timeout=self.timeout_s)
-            except urllib.error.HTTPError as exc:
-                response = exc  # A billed error may still report numeric usage.
-            with response:
-                status = getattr(response, "status", None) or getattr(response, "code", 200)
-                headers = getattr(response, "headers", None)
-                if headers:
-                    for name in ("retry-after", "retry-after-ms", "x-request-id", "request-id",
-                                 "x-typesafe-request-id", "x-openrouter-request-id"):
-                        value = headers.get(name)
-                        if isinstance(value, str):
-                            response_headers[name] = self._redact_error(value.replace("\r", "").replace("\n", "")[:256])
-                raw = response.read(MAX_RESPONSE_BYTES + 1)
+            if self.io_deadline_monotonic is not None:
+                from fyp_pilot.deadline_http import exchange,DeadlineHTTPError
+                try:
+                    status,response_headers,raw,io_evidence = (self.http_exchange or exchange)(request,
+                        deadline=self.io_deadline_monotonic,operation_timeout=self.timeout_s,
+                        max_bytes=MAX_RESPONSE_BYTES,redact=self._redact_error,
+                        json_document_grace_s=.5 if endpoint=='decisions' and self.reconcile_decision_document else 0)
+                except DeadlineHTTPError as error:
+                    if endpoint!='decisions' or not self.reconcile_decision_document:raise
+                    status,response_headers,raw,io_evidence=self._reconcile_document(error,body)
+            else:
+                try:
+                    response = self._open(request, timeout=self.timeout_s)
+                except urllib.error.HTTPError as exc:
+                    response = exc  # A billed error may still report numeric usage.
+                with response:
+                    status = getattr(response, "status", None) or getattr(response, "code", 200)
+                    headers = getattr(response, "headers", None)
+                    if headers:
+                        for name in ("retry-after", "retry-after-ms", "x-request-id", "request-id",
+                                     "x-typesafe-request-id", "x-openrouter-request-id"):
+                            value = headers.get(name)
+                            if isinstance(value, str):
+                                response_headers[name] = self._redact_error(value.replace("\r", "").replace("\n", "")[:256])
+                    phase = "read_response"
+                    raw = response.read(MAX_RESPONSE_BYTES + 1)
             if len(raw) > MAX_RESPONSE_BYTES:
                 raise ValueError("Oversized response")
+            phase = "parse_response"
+            parse_start=time.monotonic()
             parsed = json.loads(raw)
             if not isinstance(parsed, dict):
                 raise ValueError("Response must be a JSON object")
             usage, cost, source = self._usage(parsed, pricing)
+            parse_seconds=time.monotonic()-parse_start
         except Exception as exc:
-            self.ledger.mark_unknown(reservation)
+            from fyp_pilot.transport_diagnostics import diagnostics, not_sent_evidence
+            from fyp_pilot.deadline_http import DeadlineHTTPError
+            if isinstance(exc,DeadlineHTTPError):
+                evidence=exc.evidence;status=exc.status;response_headers=exc.headers
+                unsent=evidence['send_state']=='not_sent'
+            else:
+                evidence = diagnostics(exc, redact=self._redact_error, phase=phase,
+                                       elapsed=time.monotonic()-start, status_code=status)
+                if io_evidence:
+                    evidence['io']=io_evidence
+                    evidence['partial_body_text']=self._redact_error(raw[:65536].decode('utf-8',errors='replace'))
+                    evidence['partial_body_truncated']=len(raw)>65536
+                unsent = not_sent_evidence(exc)
+            evidence['preparation_and_reservation_s']=start-preparation_start
+            if self.request_session_id:evidence['request_session_id']=self.request_session_id
+            accounting_start=time.monotonic()
+            if unsent:
+                self.ledger.confirm_not_sent(reservation)
+            else:
+                self.ledger.mark_unknown(reservation)
+            evidence['failure_accounting_s']=time.monotonic()-accounting_start
             timed_out = isinstance(exc, (TimeoutError, socket.timeout)) or (
-                isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, (TimeoutError, socket.timeout)))
+                isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, (TimeoutError, socket.timeout))) or (
+                isinstance(exc,DeadlineHTTPError) and exc.timed_out)
             is_provider_error = (status is not None and status >= 400) or (
                 isinstance(parsed, dict) and "error" in parsed)
             details, safe_response = self._error_details(parsed, raw) if is_provider_error else ({}, None)
-            code = "timeout" if timed_out else "provider_error" if is_provider_error else "response_or_transport_error"
+            code = "connection_setup_permanent" if unsent and evidence.get("permanent_connection_error") else "connection_not_sent" if unsent else "timeout" if timed_out else "provider_error" if is_provider_error else "response_or_transport_error"
             raise TransportError(code,
                                  reservation_id=reservation, status_code=status,
-                                 timed_out=timed_out, charge_unknown=True,
+                                 timed_out=timed_out, charge_unknown=not unsent, diagnostics=evidence,
                                  provider_error=details, response=safe_response,
                                  response_headers=response_headers) from None
         bound_violated = usage.get("input_tokens", 0) > input_bound or (
             endpoint == "chat" and usage.get("output_tokens", 0) > output_bound)
-        self.ledger.settle(reservation, cost, usage=usage, source=source,
-                           bound_violated=bound_violated)
+        accounting_start=time.monotonic()
+        billing_pending=io_evidence.get('billing_status')=='pending_verification'
+        reported_cost=cost
+        if billing_pending:
+            self.ledger.mark_unknown(reservation)
+            deferred_path=self.deferred_billing.enqueue(candidate=parsed,reservation_id=reservation,
+                request_sha256=hashlib.sha256(encoded).hexdigest(),response_sha256=hashlib.sha256(raw).hexdigest())
+            cost,source=Decimal(0),'pending_bill_not_counted_as_known_cost'
+        elif getattr(self.ledger,'defer_success_settlement',False) and status < 400 and 'error' not in parsed:
+            self.ledger.enqueue_settlement(reservation,cost,usage=usage,source=source,bound_violated=bound_violated,
+                response=parsed,response_sha256=hashlib.sha256(raw).hexdigest(),request_sha256=hashlib.sha256(encoded).hexdigest())
+            io_evidence['accounting_status']='durable_receipt_pending_projection'
+        else:
+            self.ledger.settle(reservation, cost, usage=usage, source=source,
+                               bound_violated=bound_violated)
+        settlement_seconds=time.monotonic()-accounting_start
         if status >= 400 or "error" in parsed:
             details, safe_response = self._error_details(parsed, raw)
             raise TransportError("provider_error", reservation_id=reservation,
@@ -498,4 +699,16 @@ class OpenRouterClient:
             "requested_model": body["model"], "resolved_model": parsed.get("model"),
             "response_headers": response_headers,
         }
+        if billing_pending:
+            parsed['_transport'].update(billing_status='pending_verification',
+                reported_cost_usd=str(reported_cost),cost_is_final=False,
+                deferred_billing_job=deferred_path,charge_unknown=True)
+        if io_evidence:
+            parsed['_transport'].update(io=io_evidence,
+                preparation_and_reservation_s=start-preparation_start,
+                settlement_s=settlement_seconds,
+                parse_s=parse_seconds,
+                provider_generation_id=self._redact_error(parsed.get('id')),
+                provider_name=self._redact_error(parsed.get('provider')))
+            if self.request_session_id:parsed['_transport']['request_session_id']=self.request_session_id
         return parsed

@@ -70,7 +70,8 @@ class LocalClient:
     def __init__(self, model: str, profile: str = "N", *,
                  base_url: str = "http://127.0.0.1:8000", timeout_s: float = 600,
                  record: Callable[[str, dict], None] | None = None,
-                 opener=None, input_cap: int = 7680, max_model_len: int = 16384):
+                 opener=None, input_cap: int = 7680, max_model_len: int = 16384,
+                 tokenizer_base_url: str | None = None):
         parsed = urllib.parse.urlsplit(base_url)
         if parsed.scheme != "http" or parsed.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed.path not in {"", "/"} or parsed.query or parsed.fragment or parsed.username or parsed.password:
             raise ValueError("base_url must be a loopback HTTP origin without path or credentials")
@@ -85,22 +86,32 @@ class LocalClient:
         self._open = opener or urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect()).open
         self._token_cache = OrderedDict()
         self._cache_lock = threading.Lock()
+        if tokenizer_base_url is not None:
+            local = urllib.parse.urlsplit(tokenizer_base_url)
+            if (local.scheme != "http" or local.hostname != "127.0.0.1" or
+                    local.path not in {"", "/"} or local.query or local.fragment or
+                    local.username or local.password or not local.port):
+                raise ValueError("tokenizer_base_url must be a loopback HTTP origin")
+        self.tokenizer_base_url = tokenizer_base_url.rstrip("/") if tokenizer_base_url else None
 
     def _emit(self, kind, payload):
         if self.record is not None:
             self.record(kind, deepcopy(payload))
 
-    def _post(self, path: str, payload: dict) -> dict:
+    def _post(self, path: str, payload: dict, *, origin: str | None = None,
+              timeout_s: float | None = None) -> dict:
         body = _json(payload)
-        request = urllib.request.Request(self.base_url + path, data=body,
+        request = urllib.request.Request((origin or self.base_url) + path, data=body,
             headers={"Content-Type": "application/json", "Accept": "application/json"}, method="POST")
         meta = {"endpoint": path, "request_sha256": hashlib.sha256(body).hexdigest()}
+        if origin is not None:
+            meta["tokenizer_backend"] = "local-pinned"
         self._emit("local_http_request", {**meta, "payload": payload})
         start = time.perf_counter()
         status, raw = None, b""
         try:
             try:
-                response = self._open(request, timeout=self.timeout_s)
+                response = self._open(request, timeout=self.timeout_s if timeout_s is None else timeout_s)
             except urllib.error.HTTPError as exc:
                 response = exc
             with response:
@@ -135,6 +146,11 @@ class LocalClient:
         if "tool_choice" not in request:
             return None
         choice = request["tool_choice"]
+        if choice == "none" and not tools:
+            # Explicit RESPOND transport: prevent the server's auto parser from
+            # extracting a tool call and then dropping it because tools is empty.
+            # No template change, output repair, or business execution is added.
+            return choice
         if choice == "auto":
             if not tools:
                 raise ValueError("tool_choice requires a nonempty tools list")
@@ -163,6 +179,11 @@ class LocalClient:
 
     def _template_payload(self, request: dict) -> dict:
         messages, tools = request.get("messages"), request.get("tools")
+        if request.get("reply_decode_policy") is not None:
+            if not (request["reply_decode_policy"] == "raw-nonthinking-v1"
+                    and self.profile == "N" and self.model in NAMED_TOOL_CHOICE_MODELS
+                    and not tools and request.get("tool_choice") == "none"):
+                raise ValueError("raw reply decoding requires pinned nonthinking no-tool transport")
         if not isinstance(messages, list) or not messages or (tools is not None and not isinstance(tools, list)):
             raise ValueError("messages must be nonempty and tools must be a list")
         for message in messages:
@@ -188,10 +209,23 @@ class LocalClient:
         """Count complete server-rendered messages+tools; runner applies its cap.
 
         The measured result is cached only to avoid a duplicate tokenization in
-        generate(). Every explicit count_tokens call still queries the server.
+        generate(). Every explicit count_tokens call still performs a count.
         """
         payload = self._template_payload(request)
-        result = self._post("/tokenize", payload)
+        result = None
+        if self.tokenizer_base_url:
+            try:
+                from fyp_pilot.tokenizer_service import IDENTITY
+                result = self._post("/tokenize", payload, origin=self.tokenizer_base_url,
+                                    timeout_s=min(2.0, self.timeout_s))
+                if result["body"].get("tokenizer_identity") != IDENTITY:
+                    raise LocalClientError("local_tokenizer_identity_mismatch", generated_tokens=0)
+            except LocalClientError as exc:
+                # Counting has no inference side effects. Never retry generation.
+                self._emit("local_tokenizer_fallback", {"reason": exc.code})
+                result = None
+        if result is None:
+            result = self._post("/tokenize", payload)
         body = result["body"]
         count, maximum = body.get("count"), body.get("max_model_len")
         if not _count(count) or not _count(maximum) or maximum == 0:
@@ -243,6 +277,8 @@ class LocalClient:
             payload["seed"] = request["seed"]
         if payload.get("tools"):
             payload["tool_choice"] = self._tool_choice(request, request.get("tools")) or "auto"
+        elif request.get("tool_choice") == "none":
+            payload["tool_choice"] = "none"
         # Do not force parallel_tool_calls=False or inject private reasoning.
         result = self._post("/v1/chat/completions", payload)
         body, metadata = result["body"], result["metadata"]
@@ -304,6 +340,29 @@ class LocalClient:
             fail("invalid_assistant_message")
         metadata["reasoning_fields"] = {k: {"characters": len(raw_message[k]), "sha256": _hash(raw_message[k])}
             for k in ("reasoning", "reasoning_content") if isinstance(raw_message.get(k), str)}
+        if request.get("reply_decode_policy") == "raw-nonthinking-v1":
+            # The pinned vLLM parser strips XML even for tool_choice=none.
+            # Decode this SAME generation, never ask the model to regenerate.
+            # Preserve mixed prose/XML as inert text, not executable tool calls.
+            ids = choice.get("token_ids")
+            if (calls or not isinstance(ids, list) or len(ids) != usage["completion_tokens"]
+                    or not ids or any(type(x) is not int or x < 0 for x in ids)
+                    or any(raw_message.get(k) for k in ("reasoning", "reasoning_content"))):
+                fail("raw_reply_provenance_unverifiable")
+            try:
+                decoded = self._post("/detokenize", {"model": self.model, "tokens": ids})["body"].get("prompt")
+            except LocalClientError:
+                fail("raw_reply_detokenize_failed")
+            if not isinstance(decoded, str):
+                fail("raw_reply_invalid_decoding")
+            # Remove only the documented final chat terminator, not whitespace,
+            # XML, argument values, reasoning, or any generated prose.
+            content = decoded[:-len("<|im_end|>")] if decoded.endswith("<|im_end|>") else decoded
+            self._emit("local_reply_text_decoded", {
+                "policy": "raw-nonthinking-v1", "generated_token_ids_sha256": _hash(ids),
+                "parsed_content": raw_message.get("content"), "decoded_text": decoded,
+                "returned_content": content, "same_generation": True,
+                "tool_calls_executed": False, "only_final_chat_terminator_removed": content != decoded})
         if isinstance(content, str) and ("<think>" in content or "</think>" in content):
             fail("unparsed_reasoning_in_content")
         if not calls and not (isinstance(content, str) and content.strip()):
