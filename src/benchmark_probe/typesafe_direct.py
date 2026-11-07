@@ -16,6 +16,7 @@ import urllib.request
 
 from benchmark_probe.goal_window_bridge import GoalWindowBridge
 from benchmark_probe.recent_result_view import prepare_recent_view
+from benchmark_probe.episode_http import EpisodeHTTPError
 
 MODEL = "jev-1.14.0"
 ENDPOINT = "https://api.typesafe.ai/v1/systemone"
@@ -58,6 +59,34 @@ class DirectRefusal(DirectError):
     def __init__(self, row, *, cached=False):
         super().__init__("typesafe_explicit_capacity_refusal", row=row)
         self.row, self.cached = deepcopy(row), cached
+
+
+class DirectNotSent(DirectError):
+    def __init__(self, row, *, cached=False):
+        super().__init__("typesafe_proven_not_sent", row=row)
+        self.row, self.cached = deepcopy(row), cached
+
+
+def proven_not_sent(exc):
+    """Only a completed pre-send worker fault is proof; missing events are not."""
+    if not isinstance(exc, EpisodeHTTPError):
+        return False
+    evidence = exc.evidence
+    events = evidence.get("events", [])
+    errors = [e for e in events if e.get("kind") == "error"]
+    phases = {"dns", "tcp_connect", "tls_handshake"}
+    return bool(evidence.get("version") == "pooled-deadline-http-v1"
+        and evidence.get("process_reaped") is True
+        and evidence.get("send_state") == "not_sent"
+        and evidence.get("phase") in phases
+        and evidence.get("status_code") is None
+        and evidence.get("received_body_bytes") == 0
+        and not evidence.get("deadline_exceeded")
+        and len(errors) == 1
+        and errors[0].get("diagnostics", {}).get("send_state") == "not_sent"
+        and not any(e.get("kind") in {"application_send_started", "headers", "body_progress", "complete"}
+                    or (e.get("kind") == "phase" and e.get("phase") in {"send", "wait_status", "read_headers", "read_body"})
+                    for e in events))
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -104,6 +133,8 @@ class TypeSafeDirect:
                 return self._deliver(row)
             if row["status"] == "refused":
                 raise DirectRefusal(row, cached=True)
+            if row["status"] == "not_sent" and row.get("retryable"):
+                raise DirectNotSent(row, cached=True)
             raise DirectError("typesafe_prior_request_not_replayed", row=row)
         row = {"id": identity, "provider": "typesafe-direct", "model": MODEL,
                "endpoint": ENDPOINT, "request_sha256": body_hash,
@@ -119,7 +150,20 @@ class TypeSafeDirect:
             timeout = max(.1, min(600., self.clock.remaining())) if self.clock else 600.
             status, raw, headers = self.transport(payload, timeout)
         except Exception as exc:
+            if proven_not_sent(exc):
+                row.update(status="not_sent", inference_outcome="application_request_not_sent",
+                    error_type=type(exc).__name__, ended_epoch=time.time(),
+                    transport_evidence=deepcopy(exc.evidence), hold_usd="0", cost_usd="0",
+                    cost_source="no_application_request_sent",
+                    retryable=not exc.evidence.get("permanent_connection_error", False),
+                    http_elapsed_seconds=(self.clock.now() if self.clock else time.monotonic())-started)
+                atomic(path, row)
+                if row["retryable"]:
+                    raise DirectNotSent(row) from None
+                raise DirectError("typesafe_permanent_presend_error", row=row) from None
             row.update(status="unknown", error_type=type(exc).__name__, ended_epoch=time.time())
+            if isinstance(exc, EpisodeHTTPError):
+                row["transport_evidence"] = deepcopy(exc.evidence)
             atomic(path, row)
             raise DirectError("typesafe_post_outcome_unknown", row=row) from None
         # Persist raw delivery before parsing, validation or accounting.
@@ -196,7 +240,7 @@ class TypeSafeDirect:
                 meta["cost_usd"] = str(Decimal(meta["cost_usd"]) + sum(
                     (Decimal(r.get("cost_usd") or "0") for r in refused), Decimal(0)))
                 return response
-            except DirectRefusal as exc:
+            except (DirectRefusal, DirectNotSent) as exc:
                 row = exc.row
                 refused.append(row)
                 if self.clock and not exc.cached:
@@ -206,9 +250,13 @@ class TypeSafeDirect:
                 attempt += 1
                 next_id = f"{identity}-r{attempt:04d}"
                 if not (self.directory / (next_id + ".json")).exists():
-                    self.emit("typesafe_refusal_backoff", {"attempt": aid, "seconds": delay,
-                        "http_status": row["http_status"], "unknown_inference_replayed": False})
-                    wait = self.clock.wait(aid+"-backoff", "explicit_refusal_backoff") if self.clock else nullcontext()
+                    not_sent = isinstance(exc, DirectNotSent)
+                    self.emit("typesafe_presend_backoff" if not_sent else "typesafe_refusal_backoff",
+                        {"attempt": aid, "seconds": delay, "http_status": row.get("http_status"),
+                         "send_state": "not_sent" if not_sent else "explicit_capacity_refusal",
+                         "unknown_inference_replayed": False})
+                    reason = "recovery_admission" if not_sent else "explicit_refusal_backoff"
+                    wait = self.clock.wait(aid+"-backoff", reason) if self.clock else nullcontext()
                     with wait:
                         self.sleep(delay)
 

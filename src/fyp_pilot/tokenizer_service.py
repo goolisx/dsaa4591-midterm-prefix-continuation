@@ -23,7 +23,7 @@ FILES = {
     "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
 }
 IDENTITY = hashlib.sha256(json.dumps({"model": MODEL, "revision": REVISION,
-    "versions": VERSIONS, "files": FILES, "adapter": "vllm-0.32-text-v1",
+    "versions": VERSIONS, "files": FILES, "adapter": "vllm-0.32-text-bfcl-v2",
     "implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}, sort_keys=True).encode()).hexdigest()
 
 
@@ -59,9 +59,13 @@ def normalize(payload):
     for tool in payload.get("tools") or []:
         function = tool["function"]
         if (set(tool) - {"type", "function"} or tool.get("type") != "function"
-                or set(function) - {"name", "description", "parameters"}):
+                or set(function) - {"name", "description", "parameters", "response"}):
             raise ValueError("unsupported_tool_schema")
         # Pydantic's declaration order (not wire JSON order) enters the template.
+        # vLLM 0.32 FunctionDefinition._serialize drops undeclared extra fields,
+        # including BFCL's response metadata. Match that server serialization in
+        # this derived tokenizer view only; the caller's generation tools retain
+        # their complete original definitions. Other unverified extras reject.
         tools.append({"type": "function", "function": {"name": function["name"],
             "description": function.get("description"), "parameters": deepcopy(function.get("parameters"))}})
     return messages, tools or None

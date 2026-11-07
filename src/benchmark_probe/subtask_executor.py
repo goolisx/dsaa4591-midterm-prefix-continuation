@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from benchmark_probe.goal_window import GoalWindowProcessor, _calls, guarded_native_message
+from benchmark_probe.goal_window import (
+    GoalWindowProcessor, _calls, guarded_native_message, DIRECT_EMPTY_POLICY, LEGACY_EMPTY_POLICY,
+)
 from benchmark_probe.on_demand import digest, require
 from fyp_pilot.protocol import canonical_json
 
-SUBTASK_VARIANTS = ("G4-Q-T", "G4-Q-TV", "G4-Q-TM", "G4-Q-TVM", "G4-Q-F")
+SUBTASK_VARIANTS = ("G4-Q-T", "G4-Q-TV", "G4-Q-TM", "G4-Q-TVM", "G4-Q-F", "G4-T")
 DESIGN = "bounded-subtask-executor-v1"
 
 DELEGATED_TOOL_PROMPT = "Continue the user's task using the original conversation and all still-applicable requirements.\nThe planner has assigned you the operation that requires function '{tool_name}'. Completing this assigned operation is your current priority.\nUse other available tools when needed to obtain prerequisites or recover from an error, then return to the assigned operation. Choose all arguments yourself from the public evidence.\nYou may choose how to carry out this assignment, but you may not cancel it, replace it with a different operation, or claim it fulfilled without invoking the assigned function and obtaining evidence that its required result is correct.\nIf the assignment cannot be completed, is already satisfied, or needs to be changed, report what remains unresolved and why; the planner must decide whether to revise it. Do not repeat an already completed side effect merely to satisfy an invocation requirement.\nPreparatory actions, an attempted call, and a text reply are not proof of completion. Do not claim the user's overall task is complete while a required outcome remains unmet.\nAn ordinary text response is intended for the user, not an internal completion signal. The program handles planning checkpoints.\n"
@@ -24,13 +26,17 @@ REVIEW_CONTINUE_PROMPT = "The reviewer selected CONTINUE for assignment '{assign
 class SubtaskExecutorProcessor(GoalWindowProcessor):
     """T/F keep the existing window protocol; V/M are independent additions."""
 
-    def __init__(self, local_generate, *, variant, jev_decide, review_decide=None,
-                 max_window=4, max_outer_requests=None, **kwargs):
+    def __init__(self, local_generate, *, variant, jev_decide=None, review_decide=None,
+                 max_window=4, max_outer_requests=None, empty_target_policy=None,
+                 planner_mode="jev", **kwargs):
         require(variant in SUBTASK_VARIANTS, "subtask_unknown_variant")
         require(max_window == 4, "subtask_window_must_be_four")
         self.variant = variant
         self.review_enabled = variant in {"G4-Q-TV", "G4-Q-TVM"}
         self.memory_enabled = variant in {"G4-Q-TM", "G4-Q-TVM"}
+        require(planner_mode == "jev" or not (self.review_enabled or self.memory_enabled),
+                "local_planner_subtask_review_memory_not_supported")
+        require(planner_mode != "jev" or callable(jev_decide), "jev_callback_required")
         require(not self.review_enabled or callable(review_decide), "subtask_review_callback_required")
         self._planning_decide = jev_decide
         self._review_decide = review_decide
@@ -38,9 +44,13 @@ class SubtaskExecutorProcessor(GoalWindowProcessor):
         self.assignment = None
         self._continue_notice = None
         self._review_handoff = None
+        # F is the separate skip/replace comparator; only G/T defaults changed.
+        if empty_target_policy is None:
+            empty_target_policy = LEGACY_EMPTY_POLICY if variant == "G4-Q-F" else DIRECT_EMPTY_POLICY
         super().__init__(local_generate, jev_decide=self._dispatch_external,
                          window_policy="fixed", max_window=max_window,
-                         max_outer_requests=max_outer_requests, **kwargs)
+                         max_outer_requests=max_outer_requests,
+                         empty_target_policy=empty_target_policy, planner_mode=planner_mode, **kwargs)
         self.stats.update(subtask_review_calls=0, subtask_planning_calls=0,
                           subtask_reviews_satisfied=0, subtask_reviews_continue=0,
                           subtask_reviews_return=0, subtask_undelivered_drafts=0,
@@ -70,13 +80,16 @@ class SubtaskExecutorProcessor(GoalWindowProcessor):
                 self._emit("processor_subtask_ledger_injected", {
                     "execution_ledger": ledger, "ledger_sha256": digest(ledger),
                     "request_sha256": digest(prepared), "role": "planning"})
-        before = self.stats["judge_calls_attempted"]
+        counter = "judge_calls_attempted" if external else "local_calls_attempted"
+        before = self.stats[counter]
         try:
             return super()._call(role, prepared, external=external)
         finally:
             if external:
                 key = "subtask_review_calls" if is_review else "subtask_planning_calls"
-                self.stats[key] += self.stats["judge_calls_attempted"] - before
+                self.stats[key] += self.stats[counter] - before
+            elif role == "planner":
+                self.stats["subtask_planning_calls"] += self.stats[counter] - before
 
     def _external_preflight_request(self, request):
         from benchmark_probe.subtask_review import subtask_extra_material
@@ -268,6 +281,11 @@ class SubtaskExecutorProcessor(GoalWindowProcessor):
                 self.stats["goal_retained_responses"] += 1
             while True:
                 self._deadline()
+                direct = self._direct_empty_target(request, ordinal)
+                if direct is not None:
+                    self._continue_notice = None
+                    self.stats["subtask_delivered_responses"] += 1
+                    return direct
                 actor = deepcopy(request)
                 notes = [self.goal_note(self.stage["selected"])]
                 if self._continue_notice is not None:
@@ -330,7 +348,8 @@ class SubtaskExecutorProcessor(GoalWindowProcessor):
 
     def summary(self):
         self._sync_segment()
-        return dict(super().summary(), design=DESIGN, variant=self.variant,
+        return dict(super().summary(), design=("bounded-subtask-executor-v2"
+                    if self.empty_target_policy == DIRECT_EMPTY_POLICY else DESIGN), variant=self.variant,
                     subtask_review_enabled=self.review_enabled, execution_record_enabled=self.memory_enabled,
                     assignments=deepcopy(self.assignments),
                     parameter_semantic_judgment_added=self.review_enabled,

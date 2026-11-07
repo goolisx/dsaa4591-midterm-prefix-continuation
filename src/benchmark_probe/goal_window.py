@@ -1,8 +1,8 @@
 """Opt-in function-goal episodes with fixed or confidence-based review windows.
 
 Business tools and final-message interpretation belong to the original agent.
-This controller only reads public messages and changes a derived model request.
-It does not classify or repair execution errors.
+The controller emits explicit-empty target calls directly or prepares a derived
+model request. It does not classify or repair semantic execution errors.
 """
 from __future__ import annotations
 
@@ -18,6 +18,10 @@ from benchmark_probe.stepwise import (
 from fyp_pilot.protocol import ProtocolError, canonical_json
 
 DESIGN = "function-goal-window-v2"
+DIRECT_EMPTY_DESIGN = "function-goal-window-v3"
+DIRECT_EMPTY_POLICY = "selected-empty-direct-v1"
+LEGACY_EMPTY_POLICY = "post-generation-v1"
+EMPTY_TARGET_POLICIES = (DIRECT_EMPTY_POLICY, LEGACY_EMPTY_POLICY)
 WINDOW_POLICIES = ("fixed", "confidence", "reference-random")
 
 
@@ -87,13 +91,24 @@ def _calls(message):
 class GoalWindowProcessor(OnDemandProcessor):
     def __init__(self, local_generate, *, window_policy, max_window,
                  max_outer_requests=32, reference_confidences=None,
-                 repeat_checkpoint=False, **kwargs):
-        super().__init__(local_generate, mode="jev", **kwargs)
+                 repeat_checkpoint=False, empty_target_policy=DIRECT_EMPTY_POLICY,
+                 planner_mode="jev", max_planning_calls=None, **kwargs):
+        require(planner_mode in {"jev", "local-function-name-v1", "isolated-numbered-planner-v1"}, "goal_unknown_planner_mode")
+        super().__init__(local_generate, mode="jev" if planner_mode == "jev" else "self", **kwargs)
+        self.planner_mode = planner_mode
+        self.active_local_planning = False
+        self.max_planning_calls = self.max_judge_calls if max_planning_calls is None else max_planning_calls
+        require(type(self.max_planning_calls) is int and self.max_planning_calls > 0,
+                "goal_invalid_planning_budget")
         require(window_policy in WINDOW_POLICIES, "goal_unknown_window_policy")
+        require(planner_mode == "jev" or window_policy == "fixed",
+                "local_planner_requires_fixed_window")
         require(type(max_window) is int and max_window >= 1, "goal_invalid_window")
         require(max_outer_requests is None or (type(max_outer_requests) is int and max_outer_requests > 0),
                 "goal_invalid_outer_budget")
         require(type(repeat_checkpoint) is bool, "goal_invalid_repeat_setting")
+        require(empty_target_policy in EMPTY_TARGET_POLICIES, "goal_invalid_empty_target_policy")
+        self.empty_target_policy = empty_target_policy
         self.window_policy, self.max_window = window_policy, max_window
         self.max_outer_requests, self.repeat_checkpoint = max_outer_requests, repeat_checkpoint
         self.reference = tuple(reference_confidences or ())
@@ -113,10 +128,16 @@ class GoalWindowProcessor(OnDemandProcessor):
         self.stats.update(goal_stages=0, goal_window_only_handoffs=0,
                           goal_target_handoffs=0, goal_non_target_tool_responses=0,
                           goal_metadata_unusable=0, goal_confidence_fallback_windows=0,
-                          zero_argument_calls_rewritten=0, goal_retained_responses=0)
+                          zero_argument_calls_rewritten=0, zero_argument_calls_constructed=0,
+                          goal_retained_responses=0, planning_calls_attempted=0,
+                          planning_local_calls_attempted=0, planning_jev_calls_attempted=0)
 
     def summary(self):
-        return dict(super().summary(), design=DESIGN, window_policy=self.window_policy,
+        return dict(super().summary(), design=(DIRECT_EMPTY_DESIGN
+                    if self.empty_target_policy == DIRECT_EMPTY_POLICY else DESIGN),
+                    empty_target_policy=self.empty_target_policy,
+                    planner_mode=self.planner_mode, max_planning_calls=self.max_planning_calls,
+                    window_policy=self.window_policy,
                     max_window=self.max_window, max_outer_requests=self.max_outer_requests,
                     reference_distribution_sha256=digest(self.reference) if self.reference else None,
                     repeat_checkpoint=self.repeat_checkpoint,
@@ -202,13 +223,34 @@ class GoalWindowProcessor(OnDemandProcessor):
         if len(candidates) == 1:
             selected = candidates[0]
             window, source_confidence = 1, None
+        elif self.planner_mode != "jev":
+            from benchmark_probe.local_goal_planner import (
+                build_local_planner_request, parse_local_goal,
+            )
+            numbered = self.planner_mode == "isolated-numbered-planner-v1"
+            if numbered:
+                from benchmark_probe.numbered_local_planner import build_numbered_planner_request, parse_numbered_plan
+            planner = (build_numbered_planner_request if numbered else build_local_planner_request)(request)
+            answer = self._planning_call("planner", planner, external=False)
+            name = parse_numbered_plan(answer, request)["function_name"] if numbered else parse_local_goal(answer, request)
+            selected = next(c for c in candidates if
+                (c["kind"] == "message" and name == "RESPOND")
+                or (c["kind"] == "tool" and c["tool_name"] == name))
+            window, source_confidence, window_source = self.max_window, None, "fixed"
+            payload = {"protocol": self.planner_mode, "request": planner}
+            self._emit("processor_local_goal_selected", {
+                "planner_call_id": self.stats["total_calls_attempted"],
+                "raw_model_message": answer["message"], "selected_function_name": name,
+                "selected": selected, "source_request_sha256": digest(request),
+                "planner_request_sha256": digest(planner), "output_repaired": False,
+                "arguments_generated_by_planner": False})
         else:
             judge = {"messages": [{"role": "system", "content": JUDGE_INSTRUCTION},
                                   {"role": "user", "content": canonical_json(payload)}],
                      "tools": [], "seed": self.seed, "max_output_tokens": self.cap,
                      "decision_payload": payload, "payload_hash": digest(payload),
                      "decision_metadata_policy": "goal-confidence-v1"}
-            answer = self._call("judge", judge, external=True)
+            answer = self._planning_call("judge", judge, external=True)
             raw_distribution = deepcopy(answer.get("decision_distribution"))
             # Missing transport wiring is a protocol fault. Bad provider metadata
             # is a separately observed input, never a reason to invent confidence.
@@ -252,7 +294,73 @@ class GoalWindowProcessor(OnDemandProcessor):
                       "schedule_confidence": source_confidence}
         self._emit("processor_goal_started", {"stage": self.stage, "reasons": reasons,
                    "payload_hash": digest(payload), "source_sha256": digest(request),
-                   "decision_payload": payload, "window_policy": self.window_policy})
+                   "decision_payload": payload, "window_policy": self.window_policy,
+                   "planner_mode": self.planner_mode})
+
+    def _planning_call(self, role, request, *, external):
+        require(self.stats["planning_calls_attempted"] < self.max_planning_calls,
+                "planning_call_limit")
+        before = self.stats["total_calls_attempted"]
+        prior_planning = self.active_local_planning
+        self.active_local_planning = not external
+        try:
+            return self._call(role, request, external=external)
+        finally:
+            self.active_local_planning = prior_planning
+            attempted = self.stats["total_calls_attempted"] - before
+            self.stats["planning_calls_attempted"] += attempted
+            key = "planning_jev_calls_attempted" if external else "planning_local_calls_attempted"
+            self.stats[key] += attempted
+
+    def _direct_empty_target(self, request, ordinal):
+        """Emit one host-executed call per planner assignment, never a model reply.
+
+        Receipt validation and subsequent handoffs still use _observe. In T+V,
+        CONTINUE renews a window, not the planner assignment: it must not
+        silently repeat this call (which may have side effects).
+        """
+        if (self.empty_target_policy != DIRECT_EMPTY_POLICY
+                or self.stage["selected"]["kind"] != "tool"
+                or self.stage.get("direct_empty_target_emitted", False)):
+            return None
+        name = self.stage["target_name"]
+        matches = [t["function"] for t in request["tools"]
+                   if t["function"]["name"] == name]
+        require(len(matches) == 1, "goal_selected_tool_missing_or_duplicate")
+        schema = matches[0].get("parameters")
+        if not is_bfcl_empty_parameters(schema):
+            return None
+        self._deadline()
+        source_hash = digest(request)
+        call_id = "goal_zero_" + digest({"case": self.case_id, "source": source_hash,
+            "stage": self.stage["ordinal"], "outer": ordinal, "tool": name})[:32]
+        executed = {"role": "assistant", "content": None, "tool_calls": [{
+            "id": call_id, "type": "function", "function": {
+                "name": name, "arguments": "{}"}}]}
+        provenance = {"source": "program_selected_empty", "wrapper_generated_by_program": True,
+            "fill_model_called": False, "empty_target_policy": self.empty_target_policy,
+            "parameter_schema_sha256": digest(schema), "semantic_success_inferred": False}
+        result = {"message": executed, "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+            "provider_metadata": {**provenance, "independent_executor_generation": False,
+                "submitted_business_message_generated_by_wrapper": True}}
+        self.stage["direct_empty_target_emitted"] = True
+        self.stage["responses_used"] += 1
+        self.stats["zero_argument_calls_constructed"] += 1
+        assignment = getattr(self, "assignment", None)
+        identity = {"assignment_id": assignment["assignment_id"]} if assignment is not None else {}
+        self._emit("processor_goal_execution", {
+            "raw_model_message": None, "executed_message": executed, "zero_guard": [],
+            "selected": self.stage["selected"], "stage_ordinal": self.stage["ordinal"],
+            "source_request_sha256": source_hash, "actor_call_id": None,
+            "provenance": provenance, "parameter_semantic_check_or_repair_added": False,
+            **identity})
+        self.previous_source = deepcopy(request["messages"])
+        self.previous_tools = deepcopy(request["tools"])
+        self.pending_message = deepcopy(executed)
+        self._emit("processor_business_response", {"outer_ordinal": ordinal,
+            "response": result, "h0_exact_pass_through": False, "actor_call_id": None,
+            "provenance": provenance, **identity})
+        return result
 
     def generate(self, request):
         require(self.lock.acquire(blocking=False), "processor_concurrency_not_supported")
@@ -276,6 +384,9 @@ class GoalWindowProcessor(OnDemandProcessor):
                 self._select_goal(request, ordinal, reasons)
             else:
                 self.stats["goal_retained_responses"] += 1
+            direct = self._direct_empty_target(request, ordinal)
+            if direct is not None:
+                return direct
             actor = deepcopy(request)
             actor["messages"].append(self.goal_note(self.stage["selected"]))
             self._emit("processor_goal_executor_view", {

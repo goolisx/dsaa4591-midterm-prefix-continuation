@@ -5,6 +5,7 @@ argv/logs. The DeepSeek CONNECT route stays the existing verified local proxy.
 """
 import io
 import json
+from copy import deepcopy
 import time
 import urllib.parse
 from fyp_pilot.pooled_http import HTTPProcessPool
@@ -16,6 +17,13 @@ class BufferedResponse(io.BytesIO):
         super().__init__(raw)
         self.status, self.headers = status, headers
     def getcode(self): return self.status
+
+
+class EpisodeHTTPError(OSError):
+    """Keep the sanitized owned-worker evidence without exposing a request/key."""
+    def __init__(self, evidence):
+        super().__init__('pooled_exchange_failed_without_retry')
+        self.evidence = deepcopy(evidence)
 
 
 class EpisodeHTTP:
@@ -47,7 +55,7 @@ class EpisodeHTTP:
             if self.record:
                 self.record('http_pool_failure', {'origin':parsed.netloc,'endpoint':parsed.path,
                                                 'evidence':exc.evidence})
-            raise OSError('pooled_exchange_failed_without_retry') from None
+            raise EpisodeHTTPError(exc.evidence) from None
         if self.record:
             self.record('http_pool_exchange',{'origin':parsed.netloc,'endpoint':parsed.path,
                                             'evidence':evidence})
