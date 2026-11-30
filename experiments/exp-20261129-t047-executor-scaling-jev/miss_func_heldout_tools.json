@@ -1,0 +1,624 @@
+{
+  "multi_turn_miss_func_0": [
+    "sort"
+  ],
+  "multi_turn_miss_func_1": [
+    "mv"
+  ],
+  "multi_turn_miss_func_10": [
+    "echo",
+    "touch"
+  ],
+  "multi_turn_miss_func_100": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_101": [
+    "send_message"
+  ],
+  "multi_turn_miss_func_102": [
+    "cancel_order"
+  ],
+  "multi_turn_miss_func_103": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_104": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_105": [
+    "get_available_stocks"
+  ],
+  "multi_turn_miss_func_106": [
+    "get_ticket"
+  ],
+  "multi_turn_miss_func_107": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_108": [
+    "get_watchlist"
+  ],
+  "multi_turn_miss_func_109": [
+    "get_account_info"
+  ],
+  "multi_turn_miss_func_11": [
+    "post_tweet"
+  ],
+  "multi_turn_miss_func_110": [
+    "get_account_info"
+  ],
+  "multi_turn_miss_func_111": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_112": [
+    "get_available_stocks"
+  ],
+  "multi_turn_miss_func_113": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_114": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_115": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_116": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_117": [
+    "remove_stock_from_watchlist"
+  ],
+  "multi_turn_miss_func_118": [
+    "get_watchlist"
+  ],
+  "multi_turn_miss_func_119": [
+    "get_available_stocks"
+  ],
+  "multi_turn_miss_func_12": [
+    "cd"
+  ],
+  "multi_turn_miss_func_120": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_121": [
+    "place_order"
+  ],
+  "multi_turn_miss_func_122": [
+    "place_order"
+  ],
+  "multi_turn_miss_func_123": [
+    "place_order"
+  ],
+  "multi_turn_miss_func_124": [
+    "cancel_order"
+  ],
+  "multi_turn_miss_func_125": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_126": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_127": [
+    "get_watchlist"
+  ],
+  "multi_turn_miss_func_128": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_129": [
+    "get_ticket"
+  ],
+  "multi_turn_miss_func_13": [
+    "cat",
+    "tail"
+  ],
+  "multi_turn_miss_func_130": [
+    "cancel_order"
+  ],
+  "multi_turn_miss_func_131": [
+    "get_current_time"
+  ],
+  "multi_turn_miss_func_132": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_133": [
+    "get_symbol_by_name"
+  ],
+  "multi_turn_miss_func_134": [
+    "cancel_order"
+  ],
+  "multi_turn_miss_func_135": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_136": [
+    "place_order"
+  ],
+  "multi_turn_miss_func_137": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_138": [
+    "place_order"
+  ],
+  "multi_turn_miss_func_139": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_14": [
+    "add_contact"
+  ],
+  "multi_turn_miss_func_140": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_141": [
+    "remove_stock_from_watchlist"
+  ],
+  "multi_turn_miss_func_142": [
+    "add_to_watchlist"
+  ],
+  "multi_turn_miss_func_143": [
+    "cancel_order"
+  ],
+  "multi_turn_miss_func_144": [
+    "get_stock_info"
+  ],
+  "multi_turn_miss_func_145": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_146": [
+    "place_order"
+  ],
+  "multi_turn_miss_func_147": [
+    "post_tweet"
+  ],
+  "multi_turn_miss_func_148": [
+    "get_order_details"
+  ],
+  "multi_turn_miss_func_149": [
+    "send_message"
+  ],
+  "multi_turn_miss_func_15": [
+    "echo",
+    "touch"
+  ],
+  "multi_turn_miss_func_150": [
+    "set_budget_limit"
+  ],
+  "multi_turn_miss_func_151": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_152": [
+    "ticket_login"
+  ],
+  "multi_turn_miss_func_153": [
+    "verify_traveler_information"
+  ],
+  "multi_turn_miss_func_154": [
+    "verify_traveler_information"
+  ],
+  "multi_turn_miss_func_155": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_156": [
+    "contact_customer_support"
+  ],
+  "multi_turn_miss_func_157": [
+    "get_nearest_airport_by_city"
+  ],
+  "multi_turn_miss_func_158": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_159": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_16": [
+    "cp",
+    "echo"
+  ],
+  "multi_turn_miss_func_160": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_161": [
+    "authenticate_travel"
+  ],
+  "multi_turn_miss_func_162": [
+    "list_all_airports"
+  ],
+  "multi_turn_miss_func_163": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_164": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_165": [
+    "verify_traveler_information"
+  ],
+  "multi_turn_miss_func_166": [
+    "get_flight_cost"
+  ],
+  "multi_turn_miss_func_167": [
+    "get_flight_cost"
+  ],
+  "multi_turn_miss_func_168": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_169": [
+    "retrieve_invoice"
+  ],
+  "multi_turn_miss_func_17": [
+    "ls"
+  ],
+  "multi_turn_miss_func_170": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_171": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_172": [
+    "send_message"
+  ],
+  "multi_turn_miss_func_173": [
+    "compute_exchange_rate"
+  ],
+  "multi_turn_miss_func_174": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_175": [
+    "authenticate_twitter"
+  ],
+  "multi_turn_miss_func_176": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_177": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_178": [
+    "create_ticket"
+  ],
+  "multi_turn_miss_func_179": [
+    "retrieve_invoice"
+  ],
+  "multi_turn_miss_func_18": [
+    "sort"
+  ],
+  "multi_turn_miss_func_180": [
+    "set_budget_limit"
+  ],
+  "multi_turn_miss_func_181": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_182": [
+    "get_flight_cost"
+  ],
+  "multi_turn_miss_func_183": [
+    "authenticate_twitter"
+  ],
+  "multi_turn_miss_func_184": [
+    "get_flight_cost"
+  ],
+  "multi_turn_miss_func_185": [
+    "get_flight_cost"
+  ],
+  "multi_turn_miss_func_186": [
+    "get_flight_cost"
+  ],
+  "multi_turn_miss_func_187": [
+    "purchase_insurance"
+  ],
+  "multi_turn_miss_func_188": [
+    "set_budget_limit"
+  ],
+  "multi_turn_miss_func_189": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_19": [
+    "cp",
+    "echo"
+  ],
+  "multi_turn_miss_func_190": [
+    "retrieve_invoice"
+  ],
+  "multi_turn_miss_func_191": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_192": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_193": [
+    "cancel_booking"
+  ],
+  "multi_turn_miss_func_194": [
+    "contact_customer_support"
+  ],
+  "multi_turn_miss_func_195": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_196": [
+    "create_ticket"
+  ],
+  "multi_turn_miss_func_197": [
+    "retrieve_invoice"
+  ],
+  "multi_turn_miss_func_198": [
+    "book_flight"
+  ],
+  "multi_turn_miss_func_199": [
+    "send_message"
+  ],
+  "multi_turn_miss_func_2": [
+    "cat",
+    "cp"
+  ],
+  "multi_turn_miss_func_20": [
+    "cd"
+  ],
+  "multi_turn_miss_func_21": [
+    "echo"
+  ],
+  "multi_turn_miss_func_22": [
+    "authenticate_twitter"
+  ],
+  "multi_turn_miss_func_23": [
+    "echo"
+  ],
+  "multi_turn_miss_func_24": [
+    "mv"
+  ],
+  "multi_turn_miss_func_25": [
+    "cd"
+  ],
+  "multi_turn_miss_func_26": [
+    "cd"
+  ],
+  "multi_turn_miss_func_27": [
+    "ticket_login"
+  ],
+  "multi_turn_miss_func_28": [
+    "cat",
+    "grep",
+    "tail"
+  ],
+  "multi_turn_miss_func_29": [
+    "du"
+  ],
+  "multi_turn_miss_func_3": [
+    "find",
+    "ls"
+  ],
+  "multi_turn_miss_func_30": [
+    "cd"
+  ],
+  "multi_turn_miss_func_31": [
+    "cat",
+    "tail",
+    "wc"
+  ],
+  "multi_turn_miss_func_32": [
+    "logarithm"
+  ],
+  "multi_turn_miss_func_33": [
+    "message_login"
+  ],
+  "multi_turn_miss_func_34": [
+    "echo"
+  ],
+  "multi_turn_miss_func_35": [
+    "cd"
+  ],
+  "multi_turn_miss_func_36": [
+    "cp",
+    "echo"
+  ],
+  "multi_turn_miss_func_37": [
+    "echo"
+  ],
+  "multi_turn_miss_func_38": [
+    "rmdir"
+  ],
+  "multi_turn_miss_func_39": [
+    "mkdir"
+  ],
+  "multi_turn_miss_func_4": [
+    "echo",
+    "sort"
+  ],
+  "multi_turn_miss_func_40": [
+    "message_login"
+  ],
+  "multi_turn_miss_func_41": [
+    "get_user_id",
+    "list_users"
+  ],
+  "multi_turn_miss_func_42": [
+    "echo",
+    "touch"
+  ],
+  "multi_turn_miss_func_43": [
+    "message_login"
+  ],
+  "multi_turn_miss_func_44": [
+    "mean"
+  ],
+  "multi_turn_miss_func_45": [
+    "cd"
+  ],
+  "multi_turn_miss_func_46": [
+    "rm"
+  ],
+  "multi_turn_miss_func_47": [
+    "mean"
+  ],
+  "multi_turn_miss_func_48": [
+    "cat",
+    "tail",
+    "wc"
+  ],
+  "multi_turn_miss_func_49": [
+    "cat",
+    "tail",
+    "wc"
+  ],
+  "multi_turn_miss_func_5": [
+    "post_tweet"
+  ],
+  "multi_turn_miss_func_50": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_51": [
+    "check_tire_pressure"
+  ],
+  "multi_turn_miss_func_52": [
+    "startEngine"
+  ],
+  "multi_turn_miss_func_53": [
+    "pressBrakePedal"
+  ],
+  "multi_turn_miss_func_54": [
+    "liter_to_gallon"
+  ],
+  "multi_turn_miss_func_55": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_56": [
+    "get_zipcode_based_on_city"
+  ],
+  "multi_turn_miss_func_57": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_58": [
+    "get_zipcode_based_on_city"
+  ],
+  "multi_turn_miss_func_59": [
+    "pressBrakePedal"
+  ],
+  "multi_turn_miss_func_6": [
+    "echo",
+    "touch"
+  ],
+  "multi_turn_miss_func_60": [
+    "check_tire_pressure"
+  ],
+  "multi_turn_miss_func_61": [
+    "pressBrakePedal"
+  ],
+  "multi_turn_miss_func_62": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_63": [
+    "activateParkingBrake"
+  ],
+  "multi_turn_miss_func_64": [
+    "pressBrakePedal"
+  ],
+  "multi_turn_miss_func_65": [
+    "retweet"
+  ],
+  "multi_turn_miss_func_66": [
+    "estimate_drive_feasibility_by_mileage"
+  ],
+  "multi_turn_miss_func_67": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_68": [
+    "startEngine"
+  ],
+  "multi_turn_miss_func_69": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_7": [
+    "echo",
+    "mkdir"
+  ],
+  "multi_turn_miss_func_70": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_71": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_72": [
+    "pressBrakePedal"
+  ],
+  "multi_turn_miss_func_73": [
+    "startEngine"
+  ],
+  "multi_turn_miss_func_74": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_75": [
+    "retweet"
+  ],
+  "multi_turn_miss_func_76": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_77": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_78": [
+    "check_tire_pressure"
+  ],
+  "multi_turn_miss_func_79": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_8": [
+    "post_tweet"
+  ],
+  "multi_turn_miss_func_80": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_81": [
+    "startEngine"
+  ],
+  "multi_turn_miss_func_82": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_83": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_84": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_85": [
+    "fillFuelTank"
+  ],
+  "multi_turn_miss_func_86": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_87": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_88": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_89": [
+    "lockDoors"
+  ],
+  "multi_turn_miss_func_9": [
+    "cp",
+    "echo"
+  ],
+  "multi_turn_miss_func_90": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_91": [
+    "get_outside_temperature_from_google"
+  ],
+  "multi_turn_miss_func_92": [
+    "check_tire_pressure"
+  ],
+  "multi_turn_miss_func_93": [
+    "displayCarStatus"
+  ],
+  "multi_turn_miss_func_94": [
+    "check_tire_pressure"
+  ],
+  "multi_turn_miss_func_95": [
+    "get_zipcode_based_on_city"
+  ],
+  "multi_turn_miss_func_96": [
+    "estimate_distance"
+  ],
+  "multi_turn_miss_func_97": [
+    "startEngine"
+  ],
+  "multi_turn_miss_func_98": [
+    "pressBrakePedal"
+  ],
+  "multi_turn_miss_func_99": [
+    "fillFuelTank"
+  ]
+}
