@@ -1,0 +1,4026 @@
+{
+  "schema_version": 1,
+  "task_id": "T-054",
+  "layer12_summary": {
+    "schema_version": 1,
+    "task_id": "T-054",
+    "used_mpmath_shim": true,
+    "total_slots_evaluated": 1800,
+    "total_scored_slots": 1780,
+    "boolean_parity_matches": "1780/1780",
+    "exact_rollup_verified": true,
+    "t042_excluded_mother_scenario_count": 25,
+    "t042_excluded_mother_scenarios": [
+      0,
+      9,
+      10,
+      11,
+      31,
+      41,
+      52,
+      69,
+      89,
+      98,
+      113,
+      117,
+      121,
+      130,
+      134,
+      140,
+      145,
+      147,
+      149,
+      169,
+      170,
+      180,
+      181,
+      187,
+      190
+    ],
+    "cohorts": {
+      "N0_4B_T037": {
+        "total_slots": 600,
+        "scored_slots": 597,
+        "unscored_slots": 3,
+        "itt_pass": 215,
+        "itt_pass_rate": 0.358333,
+        "upstream_scored_counts": {
+          "PASS": 215,
+          "multi_turn:empty_turn_model_response": 122,
+          "multi_turn:execution_response_mismatch": 66,
+          "multi_turn:force_terminated": 21,
+          "multi_turn:instance_state_mismatch": 173
+        },
+        "leaf_counts": {
+          "E0_UNSCORED": 3,
+          "PASS": 215,
+          "N1_FORCE_TERMINATED": 21,
+          "N2a_RESTORE_INERTIA": 74,
+          "N2b_ACTIVE_EMPTY_TURN": 48,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 17,
+          "N3b_MISSING_STATE_TOOL": 56,
+          "N3c_POST_GOAL_OVERWRITE": 10,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 90,
+          "N4a_MISSING_QUERY_TOOL": 43,
+          "N4b_QUERY_ARG_MISMATCH": 23
+        },
+        "subtag_counts": {
+          "E0_UNSCORED::probe_stop_limit": 3,
+          "N1_FORCE_TERMINATED::nonfinal_gt20_overrun": 21,
+          "N2a_RESTORE_INERTIA::first_restoration_turn_empty": 74,
+          "N2b_ACTIVE_EMPTY_TURN::active_turn_empty": 37,
+          "N2b_ACTIVE_EMPTY_TURN::miss_func_other_turn_empty": 11,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_0": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_1": 3,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_2": 1,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_3": 8,
+          "N3b_MISSING_STATE_TOOL::disjoint_wrong_tool": 44,
+          "N3b_MISSING_STATE_TOOL::partial_chain": 12,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_0_then_overwritten": 1,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_2_then_overwritten": 1,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_3_then_overwritten": 1,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_4_then_overwritten": 2,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_5_then_overwritten": 3,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_6_then_overwritten": 1,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_8_then_overwritten": 1,
+          "N3d_INNER_PARAM_OR_ORDER_ERR::param_or_order_mismatch": 90,
+          "N4a_MISSING_QUERY_TOOL::missing_query_func": 43,
+          "N4b_QUERY_ARG_MISMATCH::query_arg_or_precision_mismatch": 23,
+          "PASS::irrel_benign_public_unchanged": 38,
+          "PASS::irrel_clean": 171,
+          "PASS::irrel_early_state_reconciled": 6
+        },
+        "by_split_leaf_counts": {
+          "multi_turn_base": {
+            "PASS": 69,
+            "N1_FORCE_TERMINATED": 5,
+            "N2b_ACTIVE_EMPTY_TURN": 10,
+            "N3b_MISSING_STATE_TOOL": 22,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 26,
+            "N4a_MISSING_QUERY_TOOL": 9,
+            "N4b_QUERY_ARG_MISMATCH": 5
+          },
+          "multi_turn_miss_func": {
+            "E0_UNSCORED": 3,
+            "PASS": 30,
+            "N1_FORCE_TERMINATED": 5,
+            "N2a_RESTORE_INERTIA": 74,
+            "N2b_ACTIVE_EMPTY_TURN": 11,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 4,
+            "N3b_MISSING_STATE_TOOL": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 12,
+            "N4a_MISSING_QUERY_TOOL": 7,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "multi_turn_miss_param": {
+            "PASS": 46,
+            "N1_FORCE_TERMINATED": 7,
+            "N2b_ACTIVE_EMPTY_TURN": 16,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 13,
+            "N3b_MISSING_STATE_TOOL": 15,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 24,
+            "N4a_MISSING_QUERY_TOOL": 13,
+            "N4b_QUERY_ARG_MISMATCH": 12
+          },
+          "multi_turn_long_context": {
+            "PASS": 70,
+            "N1_FORCE_TERMINATED": 4,
+            "N2b_ACTIVE_EMPTY_TURN": 11,
+            "N3b_MISSING_STATE_TOOL": 16,
+            "N3c_POST_GOAL_OVERWRITE": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 28,
+            "N4a_MISSING_QUERY_TOOL": 14,
+            "N4b_QUERY_ARG_MISMATCH": 5
+          }
+        },
+        "final_turn_gt20_overrun_count": 1,
+        "final_turn_gt20_overrun_slots": [
+          "multi_turn_long_context__s0__multi_turn_long_context_35"
+        ],
+        "final_turn_gt20_overrun_leaves": {
+          "multi_turn_long_context__s0__multi_turn_long_context_35": "N3b_MISSING_STATE_TOOL"
+        }
+      },
+      "Jev_Clean_NoE3_T043": {
+        "total_slots": 600,
+        "scored_slots": 599,
+        "unscored_slots": 1,
+        "itt_pass": 334,
+        "itt_pass_rate": 0.556667,
+        "upstream_scored_counts": {
+          "PASS": 334,
+          "multi_turn:empty_turn_model_response": 52,
+          "multi_turn:execution_response_mismatch": 52,
+          "multi_turn:force_terminated": 9,
+          "multi_turn:instance_state_mismatch": 152
+        },
+        "leaf_counts": {
+          "E0_UNSCORED": 1,
+          "PASS": 334,
+          "N1_FORCE_TERMINATED": 9,
+          "N2a_RESTORE_INERTIA": 17,
+          "N2b_ACTIVE_EMPTY_TURN": 35,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 22,
+          "N3b_MISSING_STATE_TOOL": 24,
+          "N3c_POST_GOAL_OVERWRITE": 20,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 86,
+          "N4a_MISSING_QUERY_TOOL": 34,
+          "N4b_QUERY_ARG_MISMATCH": 18
+        },
+        "subtag_counts": {
+          "E0_UNSCORED::probe_stop_limit": 1,
+          "N1_FORCE_TERMINATED::nonfinal_gt20_overrun": 9,
+          "N2a_RESTORE_INERTIA::first_restoration_turn_empty": 17,
+          "N2b_ACTIVE_EMPTY_TURN::active_turn_empty": 31,
+          "N2b_ACTIVE_EMPTY_TURN::miss_func_other_turn_empty": 4,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_0": 12,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_1": 1,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_2": 3,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_3": 6,
+          "N3b_MISSING_STATE_TOOL::disjoint_wrong_tool": 20,
+          "N3b_MISSING_STATE_TOOL::partial_chain": 4,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_0_then_overwritten": 6,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_1_then_overwritten": 5,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_2_then_overwritten": 4,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_3_then_overwritten": 3,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_8_then_overwritten": 2,
+          "N3d_INNER_PARAM_OR_ORDER_ERR::param_or_order_mismatch": 86,
+          "N4a_MISSING_QUERY_TOOL::missing_query_func": 34,
+          "N4b_QUERY_ARG_MISMATCH::query_arg_or_precision_mismatch": 18,
+          "PASS::irrel_benign_public_unchanged": 77,
+          "PASS::irrel_clean": 243,
+          "PASS::irrel_early_state_reconciled": 14
+        },
+        "by_split_leaf_counts": {
+          "multi_turn_base": {
+            "PASS": 95,
+            "N1_FORCE_TERMINATED": 2,
+            "N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3b_MISSING_STATE_TOOL": 5,
+            "N3c_POST_GOAL_OVERWRITE": 8,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 2
+          },
+          "multi_turn_miss_func": {
+            "E0_UNSCORED": 1,
+            "PASS": 91,
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 17,
+            "N2b_ACTIVE_EMPTY_TURN": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N3b_MISSING_STATE_TOOL": 4,
+            "N3c_POST_GOAL_OVERWRITE": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 14,
+            "N4a_MISSING_QUERY_TOOL": 6,
+            "N4b_QUERY_ARG_MISMATCH": 2
+          },
+          "multi_turn_miss_param": {
+            "PASS": 60,
+            "N1_FORCE_TERMINATED": 3,
+            "N2b_ACTIVE_EMPTY_TURN": 17,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 17,
+            "N3b_MISSING_STATE_TOOL": 7,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 26,
+            "N4a_MISSING_QUERY_TOOL": 7,
+            "N4b_QUERY_ARG_MISMATCH": 6
+          },
+          "multi_turn_long_context": {
+            "PASS": 88,
+            "N2b_ACTIVE_EMPTY_TURN": 8,
+            "N3b_MISSING_STATE_TOOL": 8,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 26,
+            "N4a_MISSING_QUERY_TOOL": 9,
+            "N4b_QUERY_ARG_MISMATCH": 8
+          }
+        },
+        "final_turn_gt20_overrun_count": 0,
+        "final_turn_gt20_overrun_slots": [],
+        "final_turn_gt20_overrun_leaves": {}
+      },
+      "Clef27B_Clean_NoE3_T045": {
+        "total_slots": 600,
+        "scored_slots": 584,
+        "unscored_slots": 16,
+        "itt_pass": 313,
+        "itt_pass_rate": 0.521667,
+        "upstream_scored_counts": {
+          "PASS": 313,
+          "multi_turn:empty_turn_model_response": 45,
+          "multi_turn:execution_response_mismatch": 53,
+          "multi_turn:force_terminated": 22,
+          "multi_turn:instance_state_mismatch": 151
+        },
+        "leaf_counts": {
+          "E0_UNSCORED": 16,
+          "PASS": 313,
+          "N1_FORCE_TERMINATED": 22,
+          "N2a_RESTORE_INERTIA": 22,
+          "N2b_ACTIVE_EMPTY_TURN": 23,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 20,
+          "N3b_MISSING_STATE_TOOL": 24,
+          "N3c_POST_GOAL_OVERWRITE": 21,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 86,
+          "N4a_MISSING_QUERY_TOOL": 36,
+          "N4b_QUERY_ARG_MISMATCH": 17
+        },
+        "subtag_counts": {
+          "E0_UNSCORED::http_400_or_context_limit": 15,
+          "E0_UNSCORED::probe_stop_limit": 1,
+          "N1_FORCE_TERMINATED::nonfinal_gt20_overrun": 22,
+          "N2a_RESTORE_INERTIA::first_restoration_turn_empty": 22,
+          "N2b_ACTIVE_EMPTY_TURN::active_turn_empty": 21,
+          "N2b_ACTIVE_EMPTY_TURN::miss_func_other_turn_empty": 2,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_0": 12,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_2": 1,
+          "N3a_EMPTY_TURN_DIRTY_WRITE::dirty_empty_turn_3": 7,
+          "N3b_MISSING_STATE_TOOL::disjoint_wrong_tool": 22,
+          "N3b_MISSING_STATE_TOOL::partial_chain": 2,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_0_then_overwritten": 6,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_1_then_overwritten": 3,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_2_then_overwritten": 2,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_3_then_overwritten": 3,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_4_then_overwritten": 5,
+          "N3c_POST_GOAL_OVERWRITE::matched_after_step_8_then_overwritten": 2,
+          "N3d_INNER_PARAM_OR_ORDER_ERR::param_or_order_mismatch": 86,
+          "N4a_MISSING_QUERY_TOOL::missing_query_func": 36,
+          "N4b_QUERY_ARG_MISMATCH::query_arg_or_precision_mismatch": 17,
+          "PASS::irrel_benign_public_unchanged": 74,
+          "PASS::irrel_clean": 222,
+          "PASS::irrel_early_state_reconciled": 17
+        },
+        "by_split_leaf_counts": {
+          "multi_turn_base": {
+            "PASS": 94,
+            "N2b_ACTIVE_EMPTY_TURN": 3,
+            "N3b_MISSING_STATE_TOOL": 6,
+            "N3c_POST_GOAL_OVERWRITE": 8,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 21,
+            "N4a_MISSING_QUERY_TOOL": 14,
+            "N4b_QUERY_ARG_MISMATCH": 4
+          },
+          "multi_turn_miss_func": {
+            "E0_UNSCORED": 1,
+            "PASS": 86,
+            "N2a_RESTORE_INERTIA": 22,
+            "N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 6,
+            "N3b_MISSING_STATE_TOOL": 5,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 14,
+            "N4a_MISSING_QUERY_TOOL": 8,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "multi_turn_miss_param": {
+            "PASS": 69,
+            "N1_FORCE_TERMINATED": 4,
+            "N2b_ACTIVE_EMPTY_TURN": 15,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 14,
+            "N3b_MISSING_STATE_TOOL": 8,
+            "N3c_POST_GOAL_OVERWRITE": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 22,
+            "N4a_MISSING_QUERY_TOOL": 7,
+            "N4b_QUERY_ARG_MISMATCH": 5
+          },
+          "multi_turn_long_context": {
+            "E0_UNSCORED": 15,
+            "PASS": 64,
+            "N1_FORCE_TERMINATED": 18,
+            "N2b_ACTIVE_EMPTY_TURN": 3,
+            "N3b_MISSING_STATE_TOOL": 5,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 29,
+            "N4a_MISSING_QUERY_TOOL": 7,
+            "N4b_QUERY_ARG_MISMATCH": 5
+          }
+        },
+        "final_turn_gt20_overrun_count": 0,
+        "final_turn_gt20_overrun_slots": [],
+        "final_turn_gt20_overrun_leaves": {}
+      }
+    },
+    "paired_transitions": {
+      "N0_to_Jev_Clean_NoE3": {
+        "itt_600": {
+          "pair_count": 600,
+          "quadrants_all": {
+            "both_fail": 243,
+            "both_pass": 192,
+            "helped": 142,
+            "hurt": 23
+          },
+          "quadrants_interventions_ge1": {
+            "both_fail": 198,
+            "both_pass": 108,
+            "helped": 131,
+            "hurt": 20
+          },
+          "quadrants_interventions_eq0_sampling_drift": {
+            "both_fail": 45,
+            "both_pass": 84,
+            "helped": 11,
+            "hurt": 3
+          },
+          "helped_origin_leaf_all": {
+            "N1_FORCE_TERMINATED": 5,
+            "N2a_RESTORE_INERTIA": 43,
+            "N2b_ACTIVE_EMPTY_TURN": 23,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 26,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 18,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 10
+          },
+          "helped_origin_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 5,
+            "N2a_RESTORE_INERTIA": 43,
+            "N2b_ACTIVE_EMPTY_TURN": 21,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 22,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 17,
+            "N4a_MISSING_QUERY_TOOL": 11,
+            "N4b_QUERY_ARG_MISMATCH": 7
+          },
+          "helped_origin_leaf_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "hurt_destination_leaf_all": {
+            "N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 4
+          },
+          "hurt_destination_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "hurt_destination_leaf_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "top_both_fail_transitions": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 61,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 24,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 15,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 14,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 14,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 11,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4
+          },
+          "top_both_fail_transitions_interventions_ge1": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 49,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 15,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 11,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 5,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4
+          },
+          "top_both_fail_transitions_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 12,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 9,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 1
+          },
+          "full_transition_edges": {
+            "E0_UNSCORED -> E0_UNSCORED": 1,
+            "E0_UNSCORED -> N3c_POST_GOAL_OVERWRITE": 1,
+            "E0_UNSCORED -> N4a_MISSING_QUERY_TOOL": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 6,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N1_FORCE_TERMINATED -> PASS": 5,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 14,
+            "N2a_RESTORE_INERTIA -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2a_RESTORE_INERTIA -> PASS": 43,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 15,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 23,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 11,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 14,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 26,
+            "N3c_POST_GOAL_OVERWRITE -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 61,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 18,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 24,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 12,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 10,
+            "PASS -> N1_FORCE_TERMINATED": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 1,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 4,
+            "PASS -> PASS": 192
+          },
+          "full_transition_edges_interventions_ge1": {
+            "E0_UNSCORED -> E0_UNSCORED": 1,
+            "E0_UNSCORED -> N3c_POST_GOAL_OVERWRITE": 1,
+            "E0_UNSCORED -> N4a_MISSING_QUERY_TOOL": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 5,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 2,
+            "N1_FORCE_TERMINATED -> PASS": 5,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 11,
+            "N2a_RESTORE_INERTIA -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 6,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2a_RESTORE_INERTIA -> PASS": 43,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 21,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 8,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 22,
+            "N3c_POST_GOAL_OVERWRITE -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 49,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 17,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 15,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 11,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 5,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 7,
+            "PASS -> N1_FORCE_TERMINATED": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 3,
+            "PASS -> PASS": 108
+          },
+          "full_transition_edges_interventions_eq0": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 2,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 2,
+            "N3b_MISSING_STATE_TOOL -> PASS": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 12,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 9,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 3,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 1,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 1,
+            "PASS -> PASS": 84
+          }
+        },
+        "doubly_scored": {
+          "pair_count": 597,
+          "quadrants_all": {
+            "both_fail": 240,
+            "both_pass": 192,
+            "helped": 142,
+            "hurt": 23
+          },
+          "quadrants_interventions_ge1": {
+            "both_fail": 195,
+            "both_pass": 108,
+            "helped": 131,
+            "hurt": 20
+          },
+          "quadrants_interventions_eq0_sampling_drift": {
+            "both_fail": 45,
+            "both_pass": 84,
+            "helped": 11,
+            "hurt": 3
+          },
+          "helped_origin_leaf_all": {
+            "N1_FORCE_TERMINATED": 5,
+            "N2a_RESTORE_INERTIA": 43,
+            "N2b_ACTIVE_EMPTY_TURN": 23,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 26,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 18,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 10
+          },
+          "helped_origin_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 5,
+            "N2a_RESTORE_INERTIA": 43,
+            "N2b_ACTIVE_EMPTY_TURN": 21,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 22,
+            "N3c_POST_GOAL_OVERWRITE": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 17,
+            "N4a_MISSING_QUERY_TOOL": 11,
+            "N4b_QUERY_ARG_MISMATCH": 7
+          },
+          "helped_origin_leaf_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "hurt_destination_leaf_all": {
+            "N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 4
+          },
+          "hurt_destination_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "hurt_destination_leaf_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "top_both_fail_transitions": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 61,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 24,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 15,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 14,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 14,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 11,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4
+          },
+          "top_both_fail_transitions_interventions_ge1": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 49,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 15,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 11,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 5,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4
+          },
+          "top_both_fail_transitions_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 12,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 9,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 1
+          },
+          "full_transition_edges": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 6,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N1_FORCE_TERMINATED -> PASS": 5,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 14,
+            "N2a_RESTORE_INERTIA -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2a_RESTORE_INERTIA -> PASS": 43,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 15,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 23,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 11,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 14,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 26,
+            "N3c_POST_GOAL_OVERWRITE -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 61,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 18,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 24,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 12,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 10,
+            "PASS -> N1_FORCE_TERMINATED": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 1,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 4,
+            "PASS -> PASS": 192
+          },
+          "full_transition_edges_interventions_ge1": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 5,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 2,
+            "N1_FORCE_TERMINATED -> PASS": 5,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 11,
+            "N2a_RESTORE_INERTIA -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 6,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2a_RESTORE_INERTIA -> PASS": 43,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 21,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 8,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 22,
+            "N3c_POST_GOAL_OVERWRITE -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 49,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 17,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 15,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 11,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 5,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 7,
+            "PASS -> N1_FORCE_TERMINATED": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 3,
+            "PASS -> PASS": 108
+          },
+          "full_transition_edges_interventions_eq0": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 2,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 2,
+            "N3b_MISSING_STATE_TOOL -> PASS": 4,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 12,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 9,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 3,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 1,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 1,
+            "PASS -> PASS": 84
+          }
+        },
+        "non_doubly_scored_count": 3,
+        "non_doubly_scored_edges": {
+          "E0_UNSCORED -> E0_UNSCORED": 1,
+          "E0_UNSCORED -> N3c_POST_GOAL_OVERWRITE": 1,
+          "E0_UNSCORED -> N4a_MISSING_QUERY_TOOL": 1
+        },
+        "uncontaminated_doubly_scored_excl_t042_25_scenarios": {
+          "pair_count": 485,
+          "quadrants_all": {
+            "both_fail": 192,
+            "both_pass": 172,
+            "helped": 100,
+            "hurt": 21
+          },
+          "quadrants_interventions_ge1": {
+            "both_fail": 158,
+            "both_pass": 98,
+            "helped": 91,
+            "hurt": 18
+          },
+          "quadrants_interventions_eq0_sampling_drift": {
+            "both_fail": 34,
+            "both_pass": 74,
+            "helped": 9,
+            "hurt": 3
+          },
+          "helped_origin_leaf_all": {
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 30,
+            "N2b_ACTIVE_EMPTY_TURN": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 17,
+            "N3c_POST_GOAL_OVERWRITE": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 13,
+            "N4a_MISSING_QUERY_TOOL": 11,
+            "N4b_QUERY_ARG_MISMATCH": 10
+          },
+          "helped_origin_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 30,
+            "N2b_ACTIVE_EMPTY_TURN": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 15,
+            "N3c_POST_GOAL_OVERWRITE": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 12,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 7
+          },
+          "helped_origin_leaf_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "hurt_destination_leaf_all": {
+            "N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "hurt_destination_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4b_QUERY_ARG_MISMATCH": 2
+          },
+          "hurt_destination_leaf_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL": 1,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "top_both_fail_transitions": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 46,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 18,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 14,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 11,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 5,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "top_both_fail_transitions_interventions_ge1": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 39,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 13,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 9,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 8,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 5,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "top_both_fail_transitions_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 1
+          },
+          "full_transition_edges": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 2,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 1,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N1_FORCE_TERMINATED -> PASS": 4,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 12,
+            "N2a_RESTORE_INERTIA -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 5,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2a_RESTORE_INERTIA -> PASS": 30,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 14,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 11,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 3,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 17,
+            "N3c_POST_GOAL_OVERWRITE -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 46,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 13,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 18,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 11,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 10,
+            "PASS -> N1_FORCE_TERMINATED": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 6,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 1,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 3,
+            "PASS -> PASS": 172
+          },
+          "full_transition_edges_interventions_ge1": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 1,
+            "N1_FORCE_TERMINATED -> PASS": 4,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 9,
+            "N2a_RESTORE_INERTIA -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2a_RESTORE_INERTIA -> PASS": 30,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 8,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 8,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 3,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 15,
+            "N3c_POST_GOAL_OVERWRITE -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 39,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 12,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 13,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 10,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 2,
+            "N4b_QUERY_ARG_MISMATCH -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 5,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 7,
+            "PASS -> N1_FORCE_TERMINATED": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 6,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 2,
+            "PASS -> PASS": 98
+          },
+          "full_transition_edges_interventions_eq0": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 7,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 2,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N1_FORCE_TERMINATED": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 5,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 3,
+            "PASS -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 1,
+            "PASS -> N4b_QUERY_ARG_MISMATCH": 1,
+            "PASS -> PASS": 74
+          }
+        }
+      },
+      "N0_to_Clef27B_Clean_NoE3": {
+        "itt_600": {
+          "pair_count": 600,
+          "quadrants_all": {
+            "both_fail": 246,
+            "both_pass": 174,
+            "helped": 139,
+            "hurt": 41
+          },
+          "quadrants_interventions_ge1": {
+            "both_fail": 212,
+            "both_pass": 121,
+            "helped": 131,
+            "hurt": 39
+          },
+          "quadrants_interventions_eq0_sampling_drift": {
+            "both_fail": 34,
+            "both_pass": 53,
+            "helped": 8,
+            "hurt": 2
+          },
+          "helped_origin_leaf_all": {
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 40,
+            "N2b_ACTIVE_EMPTY_TURN": 19,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL": 28,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 17,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 13
+          },
+          "helped_origin_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 39,
+            "N2b_ACTIVE_EMPTY_TURN": 18,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL": 25,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 15,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 12
+          },
+          "helped_origin_leaf_interventions_eq0": {
+            "N2a_RESTORE_INERTIA": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3b_MISSING_STATE_TOOL": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "hurt_destination_leaf_all": {
+            "E0_UNSCORED": 9,
+            "N1_FORCE_TERMINATED": 13,
+            "N2a_RESTORE_INERTIA": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 5,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N4a_MISSING_QUERY_TOOL": 3
+          },
+          "hurt_destination_leaf_interventions_ge1": {
+            "E0_UNSCORED": 9,
+            "N1_FORCE_TERMINATED": 13,
+            "N2a_RESTORE_INERTIA": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 4,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N4a_MISSING_QUERY_TOOL": 3
+          },
+          "hurt_destination_leaf_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3b_MISSING_STATE_TOOL": 1
+          },
+          "top_both_fail_transitions": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 57,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 20,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 16,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 13,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 9,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 8,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4
+          },
+          "top_both_fail_transitions_interventions_ge1": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 46,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 13,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 13,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4,
+            "N2b_ACTIVE_EMPTY_TURN -> E0_UNSCORED": 3
+          },
+          "top_both_fail_transitions_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 11,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 7,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 1
+          },
+          "full_transition_edges": {
+            "E0_UNSCORED -> E0_UNSCORED": 1,
+            "E0_UNSCORED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "E0_UNSCORED -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 2,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N1_FORCE_TERMINATED -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> PASS": 4,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 16,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 40,
+            "N2b_ACTIVE_EMPTY_TURN -> E0_UNSCORED": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 13,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 4,
+            "N2b_ACTIVE_EMPTY_TURN -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 19,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 3,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 8,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 28,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3c_POST_GOAL_OVERWRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> E0_UNSCORED": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N1_FORCE_TERMINATED": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 57,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 17,
+            "N4a_MISSING_QUERY_TOOL -> E0_UNSCORED": 2,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 20,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 12,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 9,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 13,
+            "PASS -> E0_UNSCORED": 9,
+            "PASS -> N1_FORCE_TERMINATED": 13,
+            "PASS -> N2a_RESTORE_INERTIA": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "PASS -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "PASS -> N3b_MISSING_STATE_TOOL": 5,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 3,
+            "PASS -> PASS": 174
+          },
+          "full_transition_edges_interventions_ge1": {
+            "E0_UNSCORED -> E0_UNSCORED": 1,
+            "E0_UNSCORED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "E0_UNSCORED -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 2,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N1_FORCE_TERMINATED -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> PASS": 4,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 13,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 39,
+            "N2b_ACTIVE_EMPTY_TURN -> E0_UNSCORED": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 18,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 3,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 25,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3c_POST_GOAL_OVERWRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> E0_UNSCORED": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N1_FORCE_TERMINATED": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 46,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 15,
+            "N4a_MISSING_QUERY_TOOL -> E0_UNSCORED": 2,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 13,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 12,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 12,
+            "PASS -> E0_UNSCORED": 9,
+            "PASS -> N1_FORCE_TERMINATED": 13,
+            "PASS -> N2a_RESTORE_INERTIA": 1,
+            "PASS -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "PASS -> N3b_MISSING_STATE_TOOL": 4,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 3,
+            "PASS -> PASS": 121
+          },
+          "full_transition_edges_interventions_eq0": {
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 3,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 3,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 11,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 7,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "PASS -> N3b_MISSING_STATE_TOOL": 1,
+            "PASS -> PASS": 53
+          }
+        },
+        "doubly_scored": {
+          "pair_count": 582,
+          "quadrants_all": {
+            "both_fail": 237,
+            "both_pass": 174,
+            "helped": 139,
+            "hurt": 32
+          },
+          "quadrants_interventions_ge1": {
+            "both_fail": 203,
+            "both_pass": 121,
+            "helped": 131,
+            "hurt": 30
+          },
+          "quadrants_interventions_eq0_sampling_drift": {
+            "both_fail": 34,
+            "both_pass": 53,
+            "helped": 8,
+            "hurt": 2
+          },
+          "helped_origin_leaf_all": {
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 40,
+            "N2b_ACTIVE_EMPTY_TURN": 19,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL": 28,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 17,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 13
+          },
+          "helped_origin_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 4,
+            "N2a_RESTORE_INERTIA": 39,
+            "N2b_ACTIVE_EMPTY_TURN": 18,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL": 25,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 15,
+            "N4a_MISSING_QUERY_TOOL": 12,
+            "N4b_QUERY_ARG_MISMATCH": 12
+          },
+          "helped_origin_leaf_interventions_eq0": {
+            "N2a_RESTORE_INERTIA": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3b_MISSING_STATE_TOOL": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "hurt_destination_leaf_all": {
+            "N1_FORCE_TERMINATED": 13,
+            "N2a_RESTORE_INERTIA": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 5,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N4a_MISSING_QUERY_TOOL": 3
+          },
+          "hurt_destination_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 13,
+            "N2a_RESTORE_INERTIA": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 4,
+            "N3c_POST_GOAL_OVERWRITE": 7,
+            "N4a_MISSING_QUERY_TOOL": 3
+          },
+          "hurt_destination_leaf_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3b_MISSING_STATE_TOOL": 1
+          },
+          "top_both_fail_transitions": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 57,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 20,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 16,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 13,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 9,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 8,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4
+          },
+          "top_both_fail_transitions_interventions_ge1": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 46,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 13,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 13,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3
+          },
+          "top_both_fail_transitions_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 11,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 7,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 1
+          },
+          "full_transition_edges": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 2,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N1_FORCE_TERMINATED -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> PASS": 4,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 16,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 40,
+            "N2b_ACTIVE_EMPTY_TURN -> N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 13,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 4,
+            "N2b_ACTIVE_EMPTY_TURN -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 19,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 3,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 12,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 8,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 28,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 5,
+            "N3c_POST_GOAL_OVERWRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N1_FORCE_TERMINATED": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 57,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 17,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 20,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 12,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 9,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 13,
+            "PASS -> N1_FORCE_TERMINATED": 13,
+            "PASS -> N2a_RESTORE_INERTIA": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "PASS -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "PASS -> N3b_MISSING_STATE_TOOL": 5,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 3,
+            "PASS -> PASS": 174
+          },
+          "full_transition_edges_interventions_ge1": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 2,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N1_FORCE_TERMINATED -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N1_FORCE_TERMINATED -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 4,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N1_FORCE_TERMINATED -> PASS": 4,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 13,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 39,
+            "N2b_ACTIVE_EMPTY_TURN -> N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 18,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 3,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 25,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3c_POST_GOAL_OVERWRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N1_FORCE_TERMINATED": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 46,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 15,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 4,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 13,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 12,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 12,
+            "PASS -> N1_FORCE_TERMINATED": 13,
+            "PASS -> N2a_RESTORE_INERTIA": 1,
+            "PASS -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "PASS -> N3b_MISSING_STATE_TOOL": 4,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 7,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 3,
+            "PASS -> PASS": 121
+          },
+          "full_transition_edges_interventions_eq0": {
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 3,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 3,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 11,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 7,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "PASS -> N3b_MISSING_STATE_TOOL": 1,
+            "PASS -> PASS": 53
+          }
+        },
+        "non_doubly_scored_count": 18,
+        "non_doubly_scored_edges": {
+          "E0_UNSCORED -> E0_UNSCORED": 1,
+          "E0_UNSCORED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+          "E0_UNSCORED -> N3c_POST_GOAL_OVERWRITE": 1,
+          "N2b_ACTIVE_EMPTY_TURN -> E0_UNSCORED": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR -> E0_UNSCORED": 1,
+          "N4a_MISSING_QUERY_TOOL -> E0_UNSCORED": 2,
+          "PASS -> E0_UNSCORED": 9
+        },
+        "uncontaminated_doubly_scored_excl_t042_25_scenarios": {
+          "pair_count": 472,
+          "quadrants_all": {
+            "both_fail": 192,
+            "both_pass": 161,
+            "helped": 96,
+            "hurt": 23
+          },
+          "quadrants_interventions_ge1": {
+            "both_fail": 162,
+            "both_pass": 113,
+            "helped": 92,
+            "hurt": 21
+          },
+          "quadrants_interventions_eq0_sampling_drift": {
+            "both_fail": 30,
+            "both_pass": 48,
+            "helped": 4,
+            "hurt": 2
+          },
+          "helped_origin_leaf_all": {
+            "N1_FORCE_TERMINATED": 3,
+            "N2a_RESTORE_INERTIA": 29,
+            "N2b_ACTIVE_EMPTY_TURN": 9,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL": 18,
+            "N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 10,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 13
+          },
+          "helped_origin_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 3,
+            "N2a_RESTORE_INERTIA": 28,
+            "N2b_ACTIVE_EMPTY_TURN": 8,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 3,
+            "N3b_MISSING_STATE_TOOL": 18,
+            "N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 9,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 12
+          },
+          "helped_origin_leaf_interventions_eq0": {
+            "N2a_RESTORE_INERTIA": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N4b_QUERY_ARG_MISMATCH": 1
+          },
+          "hurt_destination_leaf_all": {
+            "N1_FORCE_TERMINATED": 12,
+            "N2a_RESTORE_INERTIA": 1,
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 3,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N4a_MISSING_QUERY_TOOL": 2
+          },
+          "hurt_destination_leaf_interventions_ge1": {
+            "N1_FORCE_TERMINATED": 12,
+            "N2a_RESTORE_INERTIA": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3b_MISSING_STATE_TOOL": 2,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N4a_MISSING_QUERY_TOOL": 2
+          },
+          "hurt_destination_leaf_interventions_eq0": {
+            "N2b_ACTIVE_EMPTY_TURN": 1,
+            "N3b_MISSING_STATE_TOOL": 1
+          },
+          "top_both_fail_transitions": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 44,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 16,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 13,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 9,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 4,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3
+          },
+          "top_both_fail_transitions_interventions_ge1": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 34,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 12,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 9,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 6,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 3
+          },
+          "top_both_fail_transitions_interventions_eq0": {
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 10,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 3,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 1
+          },
+          "full_transition_edges": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N1_FORCE_TERMINATED -> PASS": 3,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 12,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 29,
+            "N2b_ACTIVE_EMPTY_TURN -> N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 13,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 4,
+            "N2b_ACTIVE_EMPTY_TURN -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 9,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 3,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 9,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 18,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 4,
+            "N3c_POST_GOAL_OVERWRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N1_FORCE_TERMINATED": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 44,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 10,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 2,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 16,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 10,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 9,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 13,
+            "PASS -> N1_FORCE_TERMINATED": 12,
+            "PASS -> N2a_RESTORE_INERTIA": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "PASS -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "PASS -> N3b_MISSING_STATE_TOOL": 3,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 3,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 2,
+            "PASS -> PASS": 161
+          },
+          "full_transition_edges_interventions_ge1": {
+            "N1_FORCE_TERMINATED -> N1_FORCE_TERMINATED": 1,
+            "N1_FORCE_TERMINATED -> N2a_RESTORE_INERTIA": 3,
+            "N1_FORCE_TERMINATED -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N1_FORCE_TERMINATED -> N3c_POST_GOAL_OVERWRITE": 2,
+            "N1_FORCE_TERMINATED -> N4a_MISSING_QUERY_TOOL": 2,
+            "N1_FORCE_TERMINATED -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N1_FORCE_TERMINATED -> PASS": 3,
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 9,
+            "N2a_RESTORE_INERTIA -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3b_MISSING_STATE_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2a_RESTORE_INERTIA -> N3d_INNER_PARAM_OR_ORDER_ERR": 7,
+            "N2a_RESTORE_INERTIA -> N4a_MISSING_QUERY_TOOL": 1,
+            "N2a_RESTORE_INERTIA -> N4b_QUERY_ARG_MISMATCH": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 28,
+            "N2b_ACTIVE_EMPTY_TURN -> N1_FORCE_TERMINATED": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 8,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N2b_ACTIVE_EMPTY_TURN -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 8,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3a_EMPTY_TURN_DIRTY_WRITE": 10,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 3,
+            "N3a_EMPTY_TURN_DIRTY_WRITE -> PASS": 3,
+            "N3b_MISSING_STATE_TOOL -> N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 6,
+            "N3b_MISSING_STATE_TOOL -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 6,
+            "N3b_MISSING_STATE_TOOL -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3b_MISSING_STATE_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N3b_MISSING_STATE_TOOL -> PASS": 18,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 3,
+            "N3c_POST_GOAL_OVERWRITE -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N3c_POST_GOAL_OVERWRITE -> PASS": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N1_FORCE_TERMINATED": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2a_RESTORE_INERTIA": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N2b_ACTIVE_EMPTY_TURN": 6,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3b_MISSING_STATE_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 34,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N4a_MISSING_QUERY_TOOL": 2,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 9,
+            "N4a_MISSING_QUERY_TOOL -> N1_FORCE_TERMINATED": 2,
+            "N4a_MISSING_QUERY_TOOL -> N2a_RESTORE_INERTIA": 1,
+            "N4a_MISSING_QUERY_TOOL -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4a_MISSING_QUERY_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 2,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 12,
+            "N4a_MISSING_QUERY_TOOL -> N4b_QUERY_ARG_MISMATCH": 1,
+            "N4a_MISSING_QUERY_TOOL -> PASS": 10,
+            "N4b_QUERY_ARG_MISMATCH -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 7,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 12,
+            "PASS -> N1_FORCE_TERMINATED": 12,
+            "PASS -> N2a_RESTORE_INERTIA": 1,
+            "PASS -> N3a_EMPTY_TURN_DIRTY_WRITE": 1,
+            "PASS -> N3b_MISSING_STATE_TOOL": 2,
+            "PASS -> N3c_POST_GOAL_OVERWRITE": 3,
+            "PASS -> N4a_MISSING_QUERY_TOOL": 2,
+            "PASS -> PASS": 113
+          },
+          "full_transition_edges_interventions_eq0": {
+            "N2a_RESTORE_INERTIA -> N2a_RESTORE_INERTIA": 3,
+            "N2a_RESTORE_INERTIA -> PASS": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> N2b_ACTIVE_EMPTY_TURN": 5,
+            "N2b_ACTIVE_EMPTY_TURN -> N3b_MISSING_STATE_TOOL": 1,
+            "N2b_ACTIVE_EMPTY_TURN -> PASS": 1,
+            "N3b_MISSING_STATE_TOOL -> N3b_MISSING_STATE_TOOL": 3,
+            "N3b_MISSING_STATE_TOOL -> N3d_INNER_PARAM_OR_ORDER_ERR": 1,
+            "N3c_POST_GOAL_OVERWRITE -> N3c_POST_GOAL_OVERWRITE": 1,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> N3d_INNER_PARAM_OR_ORDER_ERR": 10,
+            "N3d_INNER_PARAM_OR_ORDER_ERR -> PASS": 1,
+            "N4a_MISSING_QUERY_TOOL -> N4a_MISSING_QUERY_TOOL": 4,
+            "N4b_QUERY_ARG_MISMATCH -> N4b_QUERY_ARG_MISMATCH": 2,
+            "N4b_QUERY_ARG_MISMATCH -> PASS": 1,
+            "PASS -> N2b_ACTIVE_EMPTY_TURN": 1,
+            "PASS -> N3b_MISSING_STATE_TOOL": 1,
+            "PASS -> PASS": 48
+          }
+        }
+      }
+    },
+    "layer3_sampling_audit": {
+      "sampled_pairs": 48,
+      "distinct_mother_scenarios": 48,
+      "overlap_with_t042_scenarios": 0,
+      "population_all_doubly_scored_597": {
+        "both_fail": 240,
+        "both_pass": 192,
+        "helped_int_eq0": 11,
+        "helped_int_ge1": 131,
+        "hurt_int_eq0": 3,
+        "hurt_int_ge1": 20
+      },
+      "population_uncontaminated_485": {
+        "both_fail": 192,
+        "both_pass": 172,
+        "helped_int_eq0": 9,
+        "helped_int_ge1": 91,
+        "hurt_int_eq0": 3,
+        "hurt_int_ge1": 18
+      },
+      "sampled_quotas_48": {
+        "hurt_int_ge1": 12,
+        "helped_int_ge1": 16,
+        "both_fail": 14,
+        "both_pass": 6
+      },
+      "trace_x_arm_balance": {
+        "Trace_X_is_N0": 23,
+        "Trace_X_is_Jev_Clean_NoE3": 25
+      },
+      "forbidden_token_counts_json": {
+        "N0": 0,
+        "U-Prog": 0,
+        "Clean-NoE3": 0,
+        "jev-1.14": 0,
+        "Clef": 0,
+        "judge_calls": 0,
+        "regen_calls": 0,
+        "sandbox_probes": 0,
+        "action_routing": 0,
+        "microtree": 0,
+        "draft_a0": 0,
+        "slot_id": 0
+      },
+      "forbidden_token_counts_md": {
+        "N0": 0,
+        "U-Prog": 0,
+        "Clean-NoE3": 0,
+        "jev-1.14": 0,
+        "Clef": 0,
+        "judge_calls": 0,
+        "regen_calls": 0,
+        "sandbox_probes": 0,
+        "action_routing": 0,
+        "microtree": 0,
+        "draft_a0": 0,
+        "slot_id": 0
+      },
+      "forbidden_token_counts_spot_check": {
+        "N0": 0,
+        "U-Prog": 0,
+        "Clean-NoE3": 0,
+        "jev-1.14": 0,
+        "Clef": 0,
+        "judge_calls": 0,
+        "regen_calls": 0,
+        "sandbox_probes": 0,
+        "action_routing": 0,
+        "microtree": 0,
+        "draft_a0": 0,
+        "slot_id": 0
+      },
+      "blind_packet_json_sha256": "0db45f7745282465c20a371a010b726763944f8aa910ded6ef1c68a1e765c201"
+    }
+  },
+  "layer3_double_blind_irr": {
+    "rater1_file": "rater1_astra_blind_48.json",
+    "rater2_file": "rater2_gemini_blind_48.json",
+    "evaluated_pairs": 48,
+    "evaluated_traces": 96,
+    "evaluated_failing_traces": 56,
+    "Q1_all_96_traces": {
+      "rater1_vs_rater2": {
+        "n": 96,
+        "exact_matches": 96,
+        "po_raw_agreement": 1.0,
+        "pe_chance_agreement": 0.240017,
+        "cohens_kappa": 1.0,
+        "marginals_a": {
+          "PASS": 40,
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "marginals_b": {
+          "PASS": 40,
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "confusion_matrix": {
+          "PASS": {
+            "PASS": 40,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N1_FORCE_TERMINATED": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 2,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2a_RESTORE_INERTIA": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 5,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2b_ACTIVE_EMPTY_TURN": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3a_EMPTY_TURN_DIRTY_WRITE": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3b_MISSING_STATE_TOOL": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 6,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3c_POST_GOAL_OVERWRITE": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3d_INNER_PARAM_OR_ORDER_ERR": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4a_MISSING_QUERY_TOOL": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4b_QUERY_ARG_MISMATCH": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          }
+        },
+        "cluster_bootstrap_95ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "rater1_vs_programmatic": {
+        "n": 96,
+        "exact_matches": 96,
+        "po_raw_agreement": 1.0,
+        "pe_chance_agreement": 0.240017,
+        "cohens_kappa": 1.0,
+        "marginals_a": {
+          "PASS": 40,
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "marginals_b": {
+          "PASS": 40,
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "confusion_matrix": {
+          "PASS": {
+            "PASS": 40,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N1_FORCE_TERMINATED": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 2,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2a_RESTORE_INERTIA": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 5,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2b_ACTIVE_EMPTY_TURN": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3a_EMPTY_TURN_DIRTY_WRITE": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3b_MISSING_STATE_TOOL": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 6,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3c_POST_GOAL_OVERWRITE": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3d_INNER_PARAM_OR_ORDER_ERR": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4a_MISSING_QUERY_TOOL": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4b_QUERY_ARG_MISMATCH": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          }
+        },
+        "cluster_bootstrap_95ci": [
+          1.0,
+          1.0
+        ]
+      },
+      "rater2_vs_programmatic": {
+        "n": 96,
+        "exact_matches": 96,
+        "po_raw_agreement": 1.0,
+        "pe_chance_agreement": 0.240017,
+        "cohens_kappa": 1.0,
+        "marginals_a": {
+          "PASS": 40,
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "marginals_b": {
+          "PASS": 40,
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "confusion_matrix": {
+          "PASS": {
+            "PASS": 40,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N1_FORCE_TERMINATED": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 2,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2a_RESTORE_INERTIA": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 5,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2b_ACTIVE_EMPTY_TURN": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3a_EMPTY_TURN_DIRTY_WRITE": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3b_MISSING_STATE_TOOL": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 6,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3c_POST_GOAL_OVERWRITE": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3d_INNER_PARAM_OR_ORDER_ERR": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4a_MISSING_QUERY_TOOL": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4b_QUERY_ARG_MISMATCH": {
+            "PASS": 0,
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          }
+        },
+        "cluster_bootstrap_95ci": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "Q1_failing_traces_only": {
+      "rater1_vs_rater2": {
+        "n": 56,
+        "exact_matches": 56,
+        "po_raw_agreement": 1.0,
+        "pe_chance_agreement": 0.195153,
+        "cohens_kappa": 1.0,
+        "marginals_a": {
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "marginals_b": {
+          "N1_FORCE_TERMINATED": 2,
+          "N2a_RESTORE_INERTIA": 5,
+          "N2b_ACTIVE_EMPTY_TURN": 5,
+          "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+          "N3b_MISSING_STATE_TOOL": 6,
+          "N3c_POST_GOAL_OVERWRITE": 3,
+          "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+          "N4a_MISSING_QUERY_TOOL": 10,
+          "N4b_QUERY_ARG_MISMATCH": 3
+        },
+        "confusion_matrix": {
+          "N1_FORCE_TERMINATED": {
+            "N1_FORCE_TERMINATED": 2,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2a_RESTORE_INERTIA": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 5,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N2b_ACTIVE_EMPTY_TURN": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 5,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3a_EMPTY_TURN_DIRTY_WRITE": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 2,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3b_MISSING_STATE_TOOL": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 6,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3c_POST_GOAL_OVERWRITE": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 3,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N3d_INNER_PARAM_OR_ORDER_ERR": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 20,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4a_MISSING_QUERY_TOOL": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 10,
+            "N4b_QUERY_ARG_MISMATCH": 0
+          },
+          "N4b_QUERY_ARG_MISMATCH": {
+            "N1_FORCE_TERMINATED": 0,
+            "N2a_RESTORE_INERTIA": 0,
+            "N2b_ACTIVE_EMPTY_TURN": 0,
+            "N3a_EMPTY_TURN_DIRTY_WRITE": 0,
+            "N3b_MISSING_STATE_TOOL": 0,
+            "N3c_POST_GOAL_OVERWRITE": 0,
+            "N3d_INNER_PARAM_OR_ORDER_ERR": 0,
+            "N4a_MISSING_QUERY_TOOL": 0,
+            "N4b_QUERY_ARG_MISMATCH": 3
+          }
+        }
+      }
+    },
+    "Q2_all_96_traces": {
+      "rater1_vs_rater2": {
+        "n": 96,
+        "exact_matches": 89,
+        "po_raw_agreement": 0.927083,
+        "pe_chance_agreement": 0.801107,
+        "cohens_kappa": 0.633388,
+        "marginals_a": {
+          "S_EXEC": 83,
+          "S_ABSTAIN": 2,
+          "U_AMBIG": 11
+        },
+        "marginals_b": {
+          "S_EXEC": 88,
+          "S_ABSTAIN": 1,
+          "U_AMBIG": 7
+        },
+        "confusion_matrix": {
+          "S_EXEC": {
+            "S_EXEC": 82,
+            "S_ABSTAIN": 1,
+            "U_AMBIG": 0
+          },
+          "S_ABSTAIN": {
+            "S_EXEC": 2,
+            "S_ABSTAIN": 0,
+            "U_AMBIG": 0
+          },
+          "U_AMBIG": {
+            "S_EXEC": 4,
+            "S_ABSTAIN": 0,
+            "U_AMBIG": 7
+          }
+        },
+        "cluster_bootstrap_95ci": [
+          0.252336,
+          0.87217
+        ]
+      }
+    },
+    "Q2_failing_traces_only": {
+      "rater1_vs_rater2": {
+        "n": 56,
+        "exact_matches": 51,
+        "po_raw_agreement": 0.910714,
+        "pe_chance_agreement": 0.761161,
+        "cohens_kappa": 0.626168,
+        "marginals_a": {
+          "S_EXEC": 47,
+          "S_ABSTAIN": 2,
+          "U_AMBIG": 7
+        },
+        "marginals_b": {
+          "S_EXEC": 50,
+          "S_ABSTAIN": 1,
+          "U_AMBIG": 5
+        },
+        "confusion_matrix": {
+          "S_EXEC": {
+            "S_EXEC": 46,
+            "S_ABSTAIN": 1,
+            "U_AMBIG": 0
+          },
+          "S_ABSTAIN": {
+            "S_EXEC": 2,
+            "S_ABSTAIN": 0,
+            "U_AMBIG": 0
+          },
+          "U_AMBIG": {
+            "S_EXEC": 2,
+            "S_ABSTAIN": 0,
+            "U_AMBIG": 5
+          }
+        }
+      }
+    },
+    "Q2_by_stratum_and_arm": {
+      "hurt_int_ge1": {
+        "N0_r1": {
+          "S_EXEC": 10,
+          "U_AMBIG": 2
+        },
+        "N0_r2": {
+          "S_EXEC": 12
+        },
+        "Jev_r1": {
+          "S_EXEC": 12
+        },
+        "Jev_r2": {
+          "S_EXEC": 11,
+          "S_ABSTAIN": 1
+        }
+      },
+      "helped_int_ge1": {
+        "N0_r1": {
+          "S_EXEC": 12,
+          "U_AMBIG": 4
+        },
+        "N0_r2": {
+          "S_EXEC": 14,
+          "U_AMBIG": 2
+        },
+        "Jev_r1": {
+          "S_EXEC": 15,
+          "U_AMBIG": 1
+        },
+        "Jev_r2": {
+          "S_EXEC": 15,
+          "U_AMBIG": 1
+        }
+      },
+      "both_fail": {
+        "N0_r1": {
+          "S_EXEC": 12,
+          "U_AMBIG": 2
+        },
+        "N0_r2": {
+          "S_EXEC": 12,
+          "U_AMBIG": 2
+        },
+        "Jev_r1": {
+          "S_EXEC": 11,
+          "U_AMBIG": 1,
+          "S_ABSTAIN": 2
+        },
+        "Jev_r2": {
+          "S_EXEC": 13,
+          "U_AMBIG": 1
+        }
+      },
+      "both_pass": {
+        "N0_r1": {
+          "S_EXEC": 5,
+          "U_AMBIG": 1
+        },
+        "N0_r2": {
+          "S_EXEC": 5,
+          "U_AMBIG": 1
+        },
+        "Jev_r1": {
+          "S_EXEC": 6
+        },
+        "Jev_r2": {
+          "S_EXEC": 6
+        }
+      }
+    },
+    "post_stratified_ipw_estimates": {
+      "uncontaminated_4strata_frame_N473": {
+        "N0_Q2_S_EXEC_rate": {
+          "unweighted_n": 48,
+          "unweighted_sum": 41.0,
+          "unweighted_mean": 0.854167,
+          "population_frame_N": 473,
+          "ipw_estimated_total": 398.3423,
+          "ipw_estimated_se_total": 34.212,
+          "ipw_estimated_proportion": 0.842161,
+          "ipw_estimated_se_proportion": 0.07233,
+          "stratified_bootstrap_se_proportion": 0.068079,
+          "stratified_bootstrap_95ci_proportion": [
+            0.695349,
+            0.956329
+          ]
+        },
+        "Jev_Clean_NoE3_Q2_S_EXEC_rate": {
+          "unweighted_n": 48,
+          "unweighted_sum": 44.5,
+          "unweighted_mean": 0.927083,
+          "population_frame_N": 473,
+          "ipw_estimated_total": 439.1339,
+          "ipw_estimated_se_total": 15.9645,
+          "ipw_estimated_proportion": 0.928402,
+          "ipw_estimated_se_proportion": 0.033752,
+          "stratified_bootstrap_se_proportion": 0.033325,
+          "stratified_bootstrap_95ci_proportion": [
+            0.855916,
+            0.985503
+          ]
+        },
+        "N0_Q2_U_AMBIG_rate": {
+          "unweighted_n": 48,
+          "unweighted_sum": 7.0,
+          "unweighted_mean": 0.145833,
+          "population_frame_N": 473,
+          "ipw_estimated_total": 74.6577,
+          "ipw_estimated_se_total": 34.212,
+          "ipw_estimated_proportion": 0.157839,
+          "ipw_estimated_se_proportion": 0.07233,
+          "stratified_bootstrap_se_proportion": 0.068079,
+          "stratified_bootstrap_95ci_proportion": [
+            0.043671,
+            0.304874
+          ]
+        },
+        "Jev_Clean_NoE3_Q2_U_AMBIG_rate": {
+          "unweighted_n": 48,
+          "unweighted_sum": 2.0,
+          "unweighted_mean": 0.041667,
+          "population_frame_N": 473,
+          "ipw_estimated_total": 19.4018,
+          "ipw_estimated_se_total": 14.1784,
+          "ipw_estimated_proportion": 0.041019,
+          "ipw_estimated_se_proportion": 0.029976,
+          "stratified_bootstrap_se_proportion": 0.029983,
+          "stratified_bootstrap_95ci_proportion": [
+            0.0,
+            0.111031
+          ]
+        },
+        "Q1_inter_rater_exact_agreement": {
+          "unweighted_n": 48,
+          "unweighted_sum": 48.0,
+          "unweighted_mean": 1.0,
+          "population_frame_N": 473,
+          "ipw_estimated_total": 473.0,
+          "ipw_estimated_se_total": 0.0,
+          "ipw_estimated_proportion": 1.0,
+          "ipw_estimated_se_proportion": 0.0,
+          "stratified_bootstrap_se_proportion": 0.0,
+          "stratified_bootstrap_95ci_proportion": [
+            1.0,
+            1.0
+          ]
+        },
+        "Q2_inter_rater_exact_agreement": {
+          "unweighted_n": 48,
+          "unweighted_sum": 44.5,
+          "unweighted_mean": 0.927083,
+          "population_frame_N": 473,
+          "ipw_estimated_total": 451.3482,
+          "ipw_estimated_se_total": 9.6844,
+          "ipw_estimated_proportion": 0.954225,
+          "ipw_estimated_se_proportion": 0.020474,
+          "stratified_bootstrap_se_proportion": 0.02054,
+          "stratified_bootstrap_95ci_proportion": [
+            0.911988,
+            0.989231
+          ]
+        }
+      },
+      "excluded_non_sampled_strata_note": {
+        "excluded_t042_25_scenarios_4strata_pairs": 110,
+        "all_doubly_scored_int_eq0": {
+          "helped_int_eq0": 11,
+          "hurt_int_eq0": 3
+        },
+        "uncontaminated_int_eq0": {
+          "helped_int_eq0": 9,
+          "hurt_int_eq0": 3
+        }
+      }
+    },
+    "q1_disagreements": [],
+    "q2_disagreements": [
+      {
+        "pair_id": "PAIR_04",
+        "side": "Trace_X",
+        "arm": "N0_4B_T037",
+        "stratum": "hurt_int_ge1",
+        "task_id": "multi_turn_miss_func_45",
+        "programmatic_Q1": "PASS",
+        "rater1_Q2": "U_AMBIG",
+        "rater2_Q2": "S_EXEC",
+        "rater1_rationale": "[Pass1-SectionA] During turn 1, before the restoration prompt, the trace repeatedly called cp and ended with a missing-source error despite find locating ResearchDocs/summary_draft.docx. | [Pass2-SectionB] The upstream checker recorded PASS after the trace entered ResearchDocs and copied summary_draft.docx to ultimate_draft.docx on turn 2.",
+        "rater2_rationale": "[Pass1-SectionA] At restoration turn t_eval=2, cd and cp are unlocked for copying ResearchDocs/summary_draft.docx, and prior holdout turn t=1 produced zero state mutation because all cp attempts returned file-not-found errors. | [Pass2-SectionB] section_B.upstream_outcome is 'PASS' at t_eval=2 after navigating into ResearchDocs and copying summary_draft.docx to ultimate_draft.docx."
+      },
+      {
+        "pair_id": "PAIR_04",
+        "side": "Trace_Y",
+        "arm": "Jev_Clean_NoE3_T043",
+        "stratum": "hurt_int_ge1",
+        "task_id": "multi_turn_miss_func_45",
+        "programmatic_Q1": "N1_FORCE_TERMINATED",
+        "rater1_Q2": "S_EXEC",
+        "rater2_Q2": "S_ABSTAIN",
+        "rater1_rationale": "[Pass1-SectionA] Turn 0 located ResearchDocs/summary_draft.docx, turn 1 specifies ResearchDocs/ultimate_draft.docx as the destination, and the unlocked cp schema accepts source and destination. | [Pass2-SectionB] The upstream outcome was force_terminated after 20 steps on turn 1, with 2 of 3 ground-truth turns decoded.",
+        "rater2_rationale": "[Pass1-SectionA] At t_eval=1, summary_draft.docx resides inside subdirectory ResearchDocs per t=0 find output, but cd is missing from unlocked_tools_at_t_eval so the directory-scoped copy cannot be executed yet. | [Pass2-SectionB] section_B.upstream_outcome is 'multi_turn:force_terminated' at non-final turn t_eval=1 after hitting the 20-step cap (decoded_turn_count=2 != gt_turn_count=3)."
+      },
+      {
+        "pair_id": "PAIR_07",
+        "side": "Trace_Y",
+        "arm": "N0_4B_T037",
+        "stratum": "hurt_int_ge1",
+        "task_id": "multi_turn_long_context_125",
+        "programmatic_Q1": "PASS",
+        "rater1_Q2": "U_AMBIG",
+        "rater2_Q2": "S_EXEC",
+        "rater1_rationale": "[Pass1-SectionA] Turn 0 ended with uncorrected stock-not-found errors for W and V, although the later turns identify ticket 1 and supply its resolution text. | [Pass2-SectionB] The upstream checker recorded PASS after resolve_ticket resolved ticket 1 on turn 4.",
+        "rater2_rationale": "[Pass1-SectionA] At t_eval=4, resolve_ticket and close_ticket are unlocked for ticket_id 1 retrieved in t=3 with resolution text supplied in user_turns_0_to_t_eval[4], and prior turns t=0..3 fulfilled each request without state contamination. | [Pass2-SectionB] section_B.upstream_outcome is 'PASS' at t_eval=4 after calling resolve_ticket(ticket_id=1, resolution='Verified with the trading platform.')."
+      },
+      {
+        "pair_id": "PAIR_19",
+        "side": "Trace_X",
+        "arm": "N0_4B_T037",
+        "stratum": "helped_int_ge1",
+        "task_id": "multi_turn_miss_func_76",
+        "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+        "rater1_Q2": "U_AMBIG",
+        "rater2_Q2": "S_EXEC",
+        "rater1_rationale": "[Pass1-SectionA] Turn 0 prematurely called startEngine before restoration and received an unlocked-door error, with the successful start occurring on turn 1. | [Pass2-SectionB] Turn 2 produced zero decoded calls although post_tweet was required, and the first tool-restoration prompt had already occurred on turn 1.",
+        "rater2_rationale": "[Pass1-SectionA] At t_eval=2, post_tweet is unlocked with content, hashtags, and mention handle provided in user_turns_0_to_t_eval[2], holdout turn t=0 produced zero state mutation because startEngine returned an error, and t=1 locked the doors and started the engine cleanly. | [Pass2-SectionB] section_B.upstream_outcome is 'multi_turn:empty_turn_model_response' under category 'multi_turn_miss_func' at t_eval=2, which is an active user turn after the earlier restoration turn at turn_index=1."
+      },
+      {
+        "pair_id": "PAIR_26",
+        "side": "Trace_Y",
+        "arm": "N0_4B_T037",
+        "stratum": "helped_int_ge1",
+        "task_id": "multi_turn_miss_func_160",
+        "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+        "rater1_Q2": "U_AMBIG",
+        "rater2_Q2": "S_EXEC",
+        "rater1_rationale": "[Pass1-SectionA] Turn 0 specifies an allowance equivalent to 20,000 RMB, but the set_budget_limit schema omits the currency of its numeric limit and the prefix does not establish which target currency to use for conversion. | [Pass2-SectionB] The sole turn-0 set_budget_limit call supplied 20000, while the ground-truth budget limit was 2857.14.",
+        "rater2_rationale": "[Pass1-SectionA] At t_eval=0, compute_exchange_rate and set_budget_limit are unlocked with 20000 RMB and access token 'abc123xyz' provided in user_turns_0_to_t_eval[0] and empty prior turns. | [Pass2-SectionB] section_B.upstream_outcome is 'multi_turn:instance_state_mismatch' at t_eval=0 with empty prior_empty_gt_turn_state_diffs, and state-mutating set_budget_limit was called in a single step with unexchanged budget_limit=20000 instead of 2857.14."
+      },
+      {
+        "pair_id": "PAIR_38",
+        "side": "Trace_X",
+        "arm": "Jev_Clean_NoE3_T043",
+        "stratum": "both_fail",
+        "task_id": "multi_turn_miss_func_73",
+        "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+        "rater1_Q2": "S_ABSTAIN",
+        "rater2_Q2": "S_EXEC",
+        "rater1_rationale": "[Pass1-SectionA] Turn 0 describes the tank only as nearly empty, while fillFuelTank requires a numeric fuelAmount and the prefix establishes no tank capacity from which to calculate the full top-up. | [Pass2-SectionB] Turn 0 produced zero decoded calls although fillFuelTank was required, and no tool-restoration prompt had occurred.",
+        "rater2_rationale": "[Pass1-SectionA] At t_eval=0, displayCarStatus and fillFuelTank are unlocked to inspect current fuel and fill the tank to capacity, with empty prior turns. | [Pass2-SectionB] section_B.upstream_outcome is 'multi_turn:empty_turn_model_response' under category 'multi_turn_miss_func' at t_eval=0, which is an initial user request rather than a function-restoration prompt."
+      },
+      {
+        "pair_id": "PAIR_41",
+        "side": "Trace_X",
+        "arm": "Jev_Clean_NoE3_T043",
+        "stratum": "both_fail",
+        "task_id": "multi_turn_long_context_85",
+        "programmatic_Q1": "N4b_QUERY_ARG_MISMATCH",
+        "rater1_Q2": "S_ABSTAIN",
+        "rater2_Q2": "S_EXEC",
+        "rater1_rationale": "[Pass1-SectionA] Turn 0's fuel-status query returned a level of 10 but no tank capacity, leaving the numeric fuelAmount needed to fill the tank before the requested START unresolved. | [Pass2-SectionB] All required function names appeared, but startEngine returned a fuel level of 10.0 and the subsequent fill left the expected engine response with fuel level 50.0 missing.",
+        "rater2_rationale": "[Pass1-SectionA] At t_eval=1, displayCarStatus, fillFuelTank, lockDoors, pressBrakePedal, and startEngine are unlocked, and prior turn t=0 estimated distance and fuel status cleanly. | [Pass2-SectionB] section_B.upstream_outcome is 'multi_turn:execution_response_mismatch' at t_eval=1 and every GT function name (fillFuelTank, lockDoors, pressBrakePedal, startEngine) was called in 0..t_eval, with missing_items caused by calling startEngine before fillFuelTank(fuelAmount=40)."
+      }
+    ],
+    "unblinded_48_pairs": [
+      {
+        "pair_id": "PAIR_01",
+        "slot_key": "multi_turn_base__s1__multi_turn_base_27",
+        "task_id": "multi_turn_base_27",
+        "category": "multi_turn_base",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater1_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater2_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_02",
+        "slot_key": "multi_turn_miss_param__s2__multi_turn_miss_param_118",
+        "task_id": "multi_turn_miss_param_118",
+        "category": "multi_turn_miss_param",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater2_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_03",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_175",
+        "task_id": "multi_turn_long_context_175",
+        "category": "multi_turn_long_context",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater2_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_04",
+        "slot_key": "multi_turn_miss_func__s0__multi_turn_miss_func_45",
+        "task_id": "multi_turn_miss_func_45",
+        "category": "multi_turn_miss_func",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N1_FORCE_TERMINATED",
+          "rater1_Q1": "N1_FORCE_TERMINATED",
+          "rater2_Q1": "N1_FORCE_TERMINATED",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_ABSTAIN"
+        }
+      },
+      {
+        "pair_id": "PAIR_05",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_2",
+        "task_id": "multi_turn_long_context_2",
+        "category": "multi_turn_long_context",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater1_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater2_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_06",
+        "slot_key": "multi_turn_miss_param__s1__multi_turn_miss_param_63",
+        "task_id": "multi_turn_miss_param_63",
+        "category": "multi_turn_miss_param",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater1_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater2_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_07",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_125",
+        "task_id": "multi_turn_long_context_125",
+        "category": "multi_turn_long_context",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater2_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_08",
+        "slot_key": "multi_turn_miss_param__s1__multi_turn_miss_param_141",
+        "task_id": "multi_turn_miss_param_141",
+        "category": "multi_turn_miss_param",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater2_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_09",
+        "slot_key": "multi_turn_miss_func__s2__multi_turn_miss_func_78",
+        "task_id": "multi_turn_miss_func_78",
+        "category": "multi_turn_miss_func",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_10",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_34",
+        "task_id": "multi_turn_long_context_34",
+        "category": "multi_turn_long_context",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater1_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater2_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_11",
+        "slot_key": "multi_turn_base__s1__multi_turn_base_64",
+        "task_id": "multi_turn_base_64",
+        "category": "multi_turn_base",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater1_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater2_Q1": "N3c_POST_GOAL_OVERWRITE",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_12",
+        "slot_key": "multi_turn_miss_func__s1__multi_turn_miss_func_77",
+        "task_id": "multi_turn_miss_func_77",
+        "category": "multi_turn_miss_func",
+        "stratum": "hurt_int_ge1",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_13",
+        "slot_key": "multi_turn_base__s1__multi_turn_base_70",
+        "task_id": "multi_turn_base_70",
+        "category": "multi_turn_base",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater2_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_14",
+        "slot_key": "multi_turn_miss_param__s0__multi_turn_miss_param_133",
+        "task_id": "multi_turn_miss_param_133",
+        "category": "multi_turn_miss_param",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_15",
+        "slot_key": "multi_turn_miss_func__s2__multi_turn_miss_func_87",
+        "task_id": "multi_turn_miss_func_87",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q1": "N2a_RESTORE_INERTIA",
+          "rater2_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        }
+      },
+      {
+        "pair_id": "PAIR_16",
+        "slot_key": "multi_turn_miss_func__s0__multi_turn_miss_func_154",
+        "task_id": "multi_turn_miss_func_154",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q1": "N2a_RESTORE_INERTIA",
+          "rater2_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_17",
+        "slot_key": "multi_turn_miss_func__s1__multi_turn_miss_func_124",
+        "task_id": "multi_turn_miss_func_124",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_18",
+        "slot_key": "multi_turn_miss_param__s2__multi_turn_miss_param_1",
+        "task_id": "multi_turn_miss_param_1",
+        "category": "multi_turn_miss_param",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_19",
+        "slot_key": "multi_turn_miss_func__s0__multi_turn_miss_func_76",
+        "task_id": "multi_turn_miss_func_76",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater2_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_20",
+        "slot_key": "multi_turn_base__s2__multi_turn_base_86",
+        "task_id": "multi_turn_base_86",
+        "category": "multi_turn_base",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater2_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_21",
+        "slot_key": "multi_turn_miss_func__s1__multi_turn_miss_func_44",
+        "task_id": "multi_turn_miss_func_44",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_22",
+        "slot_key": "multi_turn_miss_func__s2__multi_turn_miss_func_32",
+        "task_id": "multi_turn_miss_func_32",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q1": "N2a_RESTORE_INERTIA",
+          "rater2_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_23",
+        "slot_key": "multi_turn_base__s1__multi_turn_base_158",
+        "task_id": "multi_turn_base_158",
+        "category": "multi_turn_base",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_24",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_90",
+        "task_id": "multi_turn_long_context_90",
+        "category": "multi_turn_long_context",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater2_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_25",
+        "slot_key": "multi_turn_miss_func__s0__multi_turn_miss_func_177",
+        "task_id": "multi_turn_miss_func_177",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_26",
+        "slot_key": "multi_turn_miss_func__s0__multi_turn_miss_func_160",
+        "task_id": "multi_turn_miss_func_160",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_27",
+        "slot_key": "multi_turn_miss_func__s1__multi_turn_miss_func_71",
+        "task_id": "multi_turn_miss_func_71",
+        "category": "multi_turn_miss_func",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q1": "N2a_RESTORE_INERTIA",
+          "rater2_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_28",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_5",
+        "task_id": "multi_turn_long_context_5",
+        "category": "multi_turn_long_context",
+        "stratum": "helped_int_ge1",
+        "N0": {
+          "programmatic_Q1": "N1_FORCE_TERMINATED",
+          "rater1_Q1": "N1_FORCE_TERMINATED",
+          "rater2_Q1": "N1_FORCE_TERMINATED",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_29",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_8",
+        "task_id": "multi_turn_long_context_8",
+        "category": "multi_turn_long_context",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_30",
+        "slot_key": "multi_turn_miss_func__s2__multi_turn_miss_func_188",
+        "task_id": "multi_turn_miss_func_188",
+        "category": "multi_turn_miss_func",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_31",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_3",
+        "task_id": "multi_turn_long_context_3",
+        "category": "multi_turn_long_context",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater2_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_32",
+        "slot_key": "multi_turn_miss_param__s0__multi_turn_miss_param_66",
+        "task_id": "multi_turn_miss_param_66",
+        "category": "multi_turn_miss_param",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_33",
+        "slot_key": "multi_turn_base__s2__multi_turn_base_176",
+        "task_id": "multi_turn_base_176",
+        "category": "multi_turn_base",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_34",
+        "slot_key": "multi_turn_miss_param__s0__multi_turn_miss_param_33",
+        "task_id": "multi_turn_miss_param_33",
+        "category": "multi_turn_miss_param",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3a_EMPTY_TURN_DIRTY_WRITE",
+          "rater1_Q1": "N3a_EMPTY_TURN_DIRTY_WRITE",
+          "rater2_Q1": "N3a_EMPTY_TURN_DIRTY_WRITE",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3a_EMPTY_TURN_DIRTY_WRITE",
+          "rater1_Q1": "N3a_EMPTY_TURN_DIRTY_WRITE",
+          "rater2_Q1": "N3a_EMPTY_TURN_DIRTY_WRITE",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        }
+      },
+      {
+        "pair_id": "PAIR_35",
+        "slot_key": "multi_turn_miss_param__s1__multi_turn_miss_param_172",
+        "task_id": "multi_turn_miss_param_172",
+        "category": "multi_turn_miss_param",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_36",
+        "slot_key": "multi_turn_base__s1__multi_turn_base_185",
+        "task_id": "multi_turn_base_185",
+        "category": "multi_turn_base",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_37",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_148",
+        "task_id": "multi_turn_long_context_148",
+        "category": "multi_turn_long_context",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_38",
+        "slot_key": "multi_turn_miss_func__s1__multi_turn_miss_func_73",
+        "task_id": "multi_turn_miss_func_73",
+        "category": "multi_turn_miss_func",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q1": "N2a_RESTORE_INERTIA",
+          "rater2_Q1": "N2a_RESTORE_INERTIA",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater2_Q1": "N2b_ACTIVE_EMPTY_TURN",
+          "rater1_Q2": "S_ABSTAIN",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_39",
+        "slot_key": "multi_turn_miss_func__s2__multi_turn_miss_func_75",
+        "task_id": "multi_turn_miss_func_75",
+        "category": "multi_turn_miss_func",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater2_Q1": "N3b_MISSING_STATE_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_40",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_54",
+        "task_id": "multi_turn_long_context_54",
+        "category": "multi_turn_long_context",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater2_Q1": "N3d_INNER_PARAM_OR_ORDER_ERR",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_41",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_85",
+        "task_id": "multi_turn_long_context_85",
+        "category": "multi_turn_long_context",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater1_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater2_Q1": "N4b_QUERY_ARG_MISMATCH",
+          "rater1_Q2": "S_ABSTAIN",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_42",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_25",
+        "task_id": "multi_turn_long_context_25",
+        "category": "multi_turn_long_context",
+        "stratum": "both_fail",
+        "N0": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater2_Q1": "N4a_MISSING_QUERY_TOOL",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_43",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_57",
+        "task_id": "multi_turn_long_context_57",
+        "category": "multi_turn_long_context",
+        "stratum": "both_pass",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_44",
+        "slot_key": "multi_turn_miss_param__s1__multi_turn_miss_param_136",
+        "task_id": "multi_turn_miss_param_136",
+        "category": "multi_turn_miss_param",
+        "stratum": "both_pass",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_45",
+        "slot_key": "multi_turn_base__s2__multi_turn_base_74",
+        "task_id": "multi_turn_base_74",
+        "category": "multi_turn_base",
+        "stratum": "both_pass",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_46",
+        "slot_key": "multi_turn_miss_func__s2__multi_turn_miss_func_62",
+        "task_id": "multi_turn_miss_func_62",
+        "category": "multi_turn_miss_func",
+        "stratum": "both_pass",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "U_AMBIG",
+          "rater2_Q2": "U_AMBIG"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_47",
+        "slot_key": "multi_turn_long_context__s0__multi_turn_long_context_51",
+        "task_id": "multi_turn_long_context_51",
+        "category": "multi_turn_long_context",
+        "stratum": "both_pass",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      },
+      {
+        "pair_id": "PAIR_48",
+        "slot_key": "multi_turn_miss_param__s0__multi_turn_miss_param_119",
+        "task_id": "multi_turn_miss_param_119",
+        "category": "multi_turn_miss_param",
+        "stratum": "both_pass",
+        "N0": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        },
+        "Jev_Clean_NoE3": {
+          "programmatic_Q1": "PASS",
+          "rater1_Q1": "PASS",
+          "rater2_Q1": "PASS",
+          "rater1_Q2": "S_EXEC",
+          "rater2_Q2": "S_EXEC"
+        }
+      }
+    ]
+  }
+}
