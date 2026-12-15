@@ -1,0 +1,261 @@
+\documentclass[12pt,a4paper]{article}
+
+% Official DSAA 4591 Milestone Report style: A4, 2.5 cm margins all round, 12pt, single spacing
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.84]{Courier New}
+
+\usepackage{setspace}
+\singlespacing
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+
+\titleformat{\section}{\normalfont\fontsize{13.5}{15.8}\selectfont\bfseries\color{black}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{4.8pt plus 1pt minus 1pt}{1.5pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{black}}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{3.5pt plus 1pt minus 0.5pt}{1pt}
+
+\setlength{\parskip}{1pt plus 0.4pt minus 0.2pt}
+\setlength{\parindent}{1.1em}
+\setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.5pt minus 1.5pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.82}
+\setcounter{topnumber}{1}
+\setcounter{totalnumber}{1}
+\emergencystretch=1.5em
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ==================== TOP-OF-PAGE-1 HEADER (NO COVERSHEET) ====================
+\noindent\rule{\textwidth}{1.2pt}
+\vspace{-4pt}
+\begin{center}
+  {\footnotesize\bfseries DSAA 4591 FINAL-YEAR PROJECT MILESTONE REPORT}\\[2pt]
+  {\fontsize{13.5}{16}\selectfont\bfseries Evaluation and Training Optimization of Agent Capabilities in Small Language Models under Resource-Constrained Environments}\\[3pt]
+  {\small
+    \textbf{Jianxi LI} (Student ID: 50013394) $\;\cdot\;$ Prime Supervisor: \textbf{Prof.\ Xiaowen CHU} $\;\cdot\;$ DSA Thrust, HKUST(GZ) $\;\cdot\;$ 15 Dec 2026
+  }
+\end{center}
+\vspace{-6pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{3pt}
+
+% ==================== ABSTRACT ====================
+\noindent\textbf{Abstract.}
+Small language models (SLMs) are an economical backbone for tool-use agents because most agent steps repeat narrow, structured operations. Yet standalone SLMs falter in multi-turn interactions with a sharp capability asymmetry: once a target tool is specified, off-the-shelf SLMs synthesize valid arguments reliably, whereas failures concentrate on deciding \emph{which} action to take and \emph{when} to act. Existing collaborations either hand off entire difficult steps to a large generative model or require task-specific fine-tuning. We explore a lightweight, fine-tuning-free framework that splits each step: a System-1 decision model selects discrete actions via a calibrated choice distribution, and an off-the-shelf SLM completes parameters under native API constraints. Evaluated across six scales (0.8B--27B) on \emph{BFCL v4} with deterministic state-replay attribution, our three-stage protocol lifts Qwen3.5-4B accuracy from 35.8\% to 55.7\% (+19.8~pp), reveals three scale-dependent collaboration regimes, and delineates its operating boundaries.
+
+% ==================== SECTION 1 ====================
+\section{Introduction and Motivation}
+
+\noindent Multi-turn agentic tasks create a tension between execution efficiency and reasoning robustness~\cite{belcak2025,gao2026agentcollab}. Because most invocations repeat narrow, structured subtasks, small language models (SLMs, 0.8B--9B) offer economical, low-latency, local workhorses for heterogeneous collaboration~\cite{belcak2025}. Yet multi-turn tool use forces one model to juggle growing tool catalogs, step control, and structured API formatting simultaneously~\cite{lee2026localcua,shen2024aumi}, exposing a sharp asymmetry: given a specified schema, off-the-shelf SLMs synthesize valid JSON arguments reliably, whereas standalone accuracy collapses on discrete step decisions---\emph{whether} to call a tool, \emph{which} function to invoke across state transitions, and \emph{when} to clarify or stop~\cite{patil2025bfcl}.
+
+Prevailing inference-time paradigms still treat each step as indivisible. \emph{Single-SLM test-time scaling} (resampling, verbal planning, or longer budgets~\cite{lee2026localcua}) stays within the SLM's prior: it lowers variance but cannot correct systematic bias or break multi-turn refusal inertia~\cite{wan2026inertia}. \emph{Whole-step escalation}~\cite{gao2026agentcollab} hands stalled turns to a large model, discarding intact SLM argument skill under weak small-model self-gating. \emph{Post-step verification}~\cite{kang2026t1} preserves SLM execution but starves whenever valid tools never enter its candidate pool.
+
+Modular fine-tuning splits ($\alpha$-UMi~\cite{shen2024aumi}, \emph{ToolkenGPT}~\cite{hao2023toolkengpt}) relieve single-SLM overload but require retraining whenever catalogs change. Drawing on targeted offloading~\cite{kang2026t1} and training-free prefix steering (\emph{Nudging}~\cite{fei2025nudging}), we exploit an autoregressive property: the discrete function choice physically precedes its JSON arguments. Pinning only this prefix via finite-state grammar masks~\cite{zheng2024sglang} lets an external \emph{System-1 decision model}---scoring finite options with 0 argument tokens~\cite{duan2026jeval}---steer actions while the frozen SLM generates parameters seamlessly within its own conditional distribution.
+
+Syntactic seamlessness alone, however, does not guarantee semantic coherence. Exposing the SLM's proposal induces prior-output anchoring~\cite{kapetanovic2026anchoring}, whereas unconditionally clamping an unsupported prefix forces argument hallucination---explaining why an unguarded System-1 split \emph{dropped} multi-turn accuracy by 11.5~pp (77.6\% to 66.1\%)~\cite{duan2026jeval}. Our objective is \emph{to design a guarded, fine-tuning-free Judge--Executor protocol achieving representational and semantic coherence, and to characterize intra-step collaboration across model scales.} After early pilots on Office (Word) tasks and zero-parameter \emph{ALFWorld}~\cite{shridhar2021alfworld}, we focused on open-parameter multi-turn tool use and built our three-stage protocol and deterministic state-replay attribution evaluated across 0.8B--27B on \emph{BFCL v4}~\cite{patil2025bfcl}.
+
+% ==================== SECTION 2 ====================
+\section{Literature Review and Positioning}
+
+\subsection{Single-SLM Step Scaling and Multi-Turn Conversational Inertia}
+\noindent Scaling single-SLM inference compute without retraining yields diminishing returns. On local 7B--8B agents, Lee and Choi~\cite{lee2026localcua} show that expanded budgets and two-stage verbal planning shift rather than solve decision errors: longer horizons extend flawed trajectories and stalled loops migrate into premature completions. Because sampling stays inside one fixed prior, it cannot rescue near-zero-probability tools. Over multiple turns, Wan et al.~\cite{wan2026inertia} trace multi-turn degradation to \emph{conversational inertia}---diagonal attention imitates earlier turns as in-context demonstrations---which in stateful tool use traps agents into repeating apologies even after later turns unlock tools or supply parameters. Since fine-tuning or lossy context clipping sacrifices stateful API history, breaking inertia on append-only histories requires an external decision prior.
+
+\subsection{Multi-Model Whole-Step Takeover versus Subtask Offloading}
+\noindent Belcak et al.~\cite{belcak2025} motivate SLM-first heterogeneous systems from the repetitive structure of agentic subtasks. \emph{AgentCollab}~\cite{gao2026agentcollab} executes SLMs by default and escalates difficult turns to a large LLM via self-evaluation, but whole-step takeover discards intact SLM argument filling and hits a sharp small-model gating cliff (3B+32B achieves only 12.8\% on \emph{WebSailor}, matching 3B+7B at 12.5\%~\cite{gao2026agentcollab}). Conversely, \emph{T1}~\cite{kang2026t1} offloads single-turn verification to deterministic external tools paired with a small distilled 1B verifier so a 1B model surpasses 8B; yet post-generation Best-of-$N$ filtering still starves whenever valid tools never enter the SLM's candidate pool, motivating \emph{pre-execution} offloading of action choice.
+
+\subsection{Prefix-Guided Continuation, Action--Parameter Splits, and Attribution}
+\noindent Prior work explores prefix and role splits from three angles. \emph{ToolkenGPT}~\cite{hao2023toolkengpt} learns tool-token embeddings to trigger frozen argument completion and $\alpha$-UMi~\cite{shen2024aumi} fine-tunes separate planner, caller, and summarizer SLMs, sacrificing plug-and-play agility as catalogs evolve. At inference time, \emph{Nudging}~\cite{fei2025nudging} steers sparse prefix tokens of a base LLM, while \emph{SGLang}~\cite{zheng2024sglang} compiles FSM grammar masks (\texttt{tool\_choice}) with shared KV-cache reuse for 100\% syntax compliance---yet nudging lacks context guards and grammar masks supply no action prior. Most closely, \emph{JEVal} \S5.3~\cite{duan2026jeval} pairs a System-1 selector with a generative executor without training yet drops 11.5~pp closed-loop (77.6\% to 66.1\%), paralleling Kapetanovi\'{c} et al.~\cite{kapetanovic2026anchoring} (185,271 evaluations; prior-score anchoring blocks 47.9\% of judge fixes on its human-annotated industry subset). Finally, soft-text replay (\emph{DoVer}~\cite{ma2026dover}) leaves 57.6\%--66.7\% of multi-turn interventions inconclusive due to unfaithful enactment, motivating native \texttt{tool\_choice} coupling and deterministic state-replay attribution.
+
+\subsection{Positioning of Our Exploration}
+\noindent Our work bridges these five streams via two coupled design choices. First, rather than scaling one fixed SLM prior~\cite{lee2026localcua,wan2026inertia}, escalating whole turns~\cite{gao2026agentcollab,kang2026t1}, or retraining role weights and tool embeddings per catalog~\cite{shen2024aumi,hao2023toolkengpt}, we introduce \emph{training-free intra-step prefix--continuation coupling}: an isolated System-1 Judge supplies an external prefix prior with 0 argument tokens~\cite{duan2026jeval} while the frozen SLM executes parameter synthesis under native FSM \texttt{tool\_choice} masks with 100\% KV-cache reuse~\cite{zheng2024sglang}. Second, to resolve anchoring~\cite{kapetanovic2026anchoring} and prefix--argument mismatch~\cite{duan2026jeval,fei2025nudging}, we combine isolated Stage-I nomination, confidence-cliff gating, and provenance-stripped Stage-III arbitration retaining $a_0$, evaluated via deterministic state-replay attribution instead of soft-text edits~\cite{ma2026dover}.
+
+% ==================== SECTION 3 ====================
+\section{Methodology and Evaluation Setup}
+
+\subsection{Prefix--Continuation Architecture}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_protocol.pdf}
+  \caption{Three-stage Prefix--Continuation protocol $a_t = (f_{\mathrm{III}} \circ f_{\mathrm{II}} \circ f_{\mathrm{I}})(s_t)$, coupling isolated System-1 prefix nomination ($f_{\mathrm{I}}$), confidence-cliff gating ($f_{\mathrm{II}}$), and \texttt{tool\_choice}-pinned SLM parameter continuation with provenance-stripped arbitration ($f_{\mathrm{III}}$).}
+  \label{fig:protocol}
+\end{figure}
+\noindent At turn $t$, given append-only history $s_t$ and $K$ tool schemas, an action $a_t = (\phi_t, \theta_t)$ consists of a discrete action prefix $\phi_t \in \mathcal{A}_t = \{\text{tool}_1,\dots,\text{tool}_K\} \cup \{\text{ASK}, \text{COMPLETE}\}$ followed on the autoregressive output stream by its parameter or dialogue continuation $\theta_t$. Because the autoregressive chain rule factorizes $P(a_t \mid s_t) = P(\phi_t \mid s_t)\,P(\theta_t \mid s_t, \phi_t)$, we assign prefix decision and arbitration strictly to a System-1 \textbf{Judge} ($J$, scoring finite options with 0 generated argument tokens) while keeping all post-prefix parameter continuation with the frozen SLM \textbf{Executor} ($E$). Pinning $\Phi = \phi_t$ via finite-state grammar masks~\cite{zheng2024sglang} tilts only the prefix~\cite{fei2025nudging} while keeping every generated continuation inside $E$'s native trajectory manifold with 100\% KV-cache reuse on untouched $s_t$~\cite{zheng2024sglang}. To resolve prefix--parameter mismatch~\cite{duan2026jeval} and prior-output anchoring~\cite{kapetanovic2026anchoring}, we compose three guarded stages $a_t = (f_{\mathrm{III}} \circ f_{\mathrm{II}} \circ f_{\mathrm{I}})(s_t)$ (Figure~\ref{fig:protocol}):
+\begin{equation}
+(a_0, q_t) = f_{\mathrm{I}}(s_t; E, J), \qquad \mathcal{E}_t = f_{\mathrm{II}}(a_0, q_t), \qquad a_t = f_{\mathrm{III}}(s_t, a_0, \mathcal{E}_t; E, J).
+\end{equation}
+
+\noindent\textbf{Stage~I ($f_{\mathrm{I}}$, Isolated Prefix Nomination):} $E$ samples its unconstrained initial action $a_0 = (\phi_0, \theta_0)$ concurrently with $J$'s isolated prefix distribution $q_t(\phi) = P_J(\phi \mid s_t)$ over $\mathcal{A}_t$ (exposing 0 characters of $a_0$), masking latency while blocking anchoring~\cite{kapetanovic2026anchoring} and injecting an external prior immune to $E$'s refusal inertia~\cite{wan2026inertia}. \textbf{Stage~II ($f_{\mathrm{II}}$, Confidence-Cliff Gate):} Whenever $q_t$ is flat (low top-3 probability mass) or agrees in action family with $\phi_0$, the gate returns $\mathcal{E}_t = \varnothing$ and adopts $a_0$ directly at 0 regeneration cost ($\sim$78\% of 4B steps); otherwise it forwards only top confident disagreeing prefixes across the sharpest probability cliff. \textbf{Stage~III ($f_{\mathrm{III}}$, Prefix-Pinned Continuation \& Unlabeled Arbitration):} Each $\phi \in \mathcal{E}_t$ is pinned via native FSM \texttt{tool\_choice}~\cite{zheng2024sglang} (100\% compliance, 100\% KV reuse on untouched $s_t$) so $E$ synthesizes $\hat{\theta}_\phi$ in-manifold. Retaining $a_0$ alongside $\{(\phi, \hat{\theta}_\phi)\}$ in a provenance-stripped candidate pool, $J$ arbitrates over completed $(\text{prefix}, \text{parameter})$ actions to reject forced prefixes whose filled arguments reveal missing context~\cite{duan2026jeval}. Structurally, zero-parameter pre-enumerated commands leave no continuation for $E$ (degenerating to pure Judge selection), whereas single-tool free-form coding offers minimal prefix narrowing (reverting to standalone SLM execution).
+
+\subsection{Evaluation Setup and State-Replay Attribution}
+\begin{table}[t]
+\centering
+\caption{Multi-turn accuracy (\%, solved /600, and $\Delta$ in pp) and tool compliance for frozen Qwen3.5-4B on \emph{BFCL v4} (600 runs, 325 clusters).}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{Y R{1.05cm} R{0.9cm} R{1.05cm} R{1.05cm} R{0.9cm} R{1.05cm} C{1.55cm}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{\texttt{Jev}}} & \multicolumn{3}{c}{\textbf{\texttt{Clef-27B}}} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Configuration} & \textbf{Acc.} & \textbf{/600} & \textbf{$\Delta$} & \textbf{Acc.} & \textbf{/600} & \textbf{$\Delta$} & \textbf{Compl. (\%)} \\
+\midrule
+Standalone Qwen3.5-4B & 35.8 & 215 & --- & 35.8 & 215 & --- & --- \\
+Self-Judged (4B in Stages I \& III) & 41.0 & 246 & +5.2 & --- & --- & --- & 100.0 \\
+4-Sample Exec.-Checked Voting & 43.8 & 263 & +8.0 & --- & --- & --- & --- \\
+Qwen3.5-4B-Thinking (32k) & 46.8 & 281 & +11.0 & --- & --- & --- & --- \\
+\midrule
+Pure 1-Way Cascade & 50.8 & 305 & +15.0 & 50.3 & 302 & +14.5 & 100.0 \\
+Entry-Only (Stages I--II) & 52.5 & 315 & +16.7 & 50.2 & 301 & +14.3 & 100.0 \\
+\textbf{Proposed 3-Stage Protocol$^{\ast}$} & \textbf{55.7} & \textbf{334} & \textbf{+19.8} & \textbf{51.5} & \textbf{309} & \textbf{+15.7} & \textbf{100.0} \\
++ 1-Step Execution Preview & 55.7 & 334 & +19.8 & 52.2 & 313 & +16.3 & 100.0 \\
+\midrule
+w/o Stage-I Isolation (Expose $a_0$)$^{\dagger}$ & 52.0 & 312 & $-$3.7 & 45.0 & 270 & $-$7.2 & 100.0 \\
+w/o FSM Lock (Prompt Advice)$^{\dagger}$ & 45.7 & 274 & $-$10.0 & 42.7 & 256 & $-$9.5 & 32.8 / 23.3 \\
+\bottomrule
+\multicolumn{8}{@{}p{\textwidth}@{}}{\footnotesize\vspace{2pt}\emph{Notes:} $\Delta$ reports percentage-point gain over Standalone 4B for baseline and stage rows, and leave-one-out drop relative to the matched +1-step execution-preview spine (55.7\% / 52.2\%) for rows marked $^{\dagger}$. \emph{Pure 1-Way} pins top-1 Judge prefix without $a_0$ or arbitration; \emph{Entry-Only} applies Stages I--II without Stage-III $a_0$ retention. $^{\ast}$Within its 16k window (567/600 runs), \texttt{Clef-27B} reaches 54.3\% vs.\ 54.1\% for \texttt{Jev}; on the strict 311-run zero-contact slice, Proposed achieves 57.9\% (\texttt{Jev}) and 56.6\% (\texttt{Clef-27B}) vs.\ 41.8\% standalone (+16.1 / +14.8~pp).}
+\end{tabularx}
+\end{table}
+\noindent We evaluate on \emph{BFCL v4}~\cite{patil2025bfcl} across 600 stateful multi-turn runs (150 each on \texttt{base}, \texttt{miss\_func} tool unlocking, \texttt{miss\_param} clarification, and \texttt{long\_context}), constructed from 325 unique task clusters across 1--3 fixed seeds with 20,000 Monte Carlo cluster-paired sign-flip permutation tests (formal definitions and granular tables in Supplementary Appendix~A--B). We pair frozen Qwen3.5 Executors (4B primary; 0.8B--27B dense + 35B-A3B MoE in a $2\times 2$ $\text{Nomination}\times\text{Arbitration}\in\{\text{Self},\text{Jev}\}$ sweep) with commercial \texttt{Jev}~\cite{duan2026jeval} or local open-weights \texttt{Clef-27B} (16k window), comparing against standalone SLMs, 4-sample execution-checked voting, 32k extended thinking, self-judged controls, and stage/interface ablations. Rather than subjective LLM judges~\cite{ma2026dover}, we combine \emph{BFCL v4}'s programmatic checkers with deterministic state and suffix replay to separate outer prefix errors from inner parameter limits.
+
+% ==================== SECTION 4 ====================
+\section{Preliminary Results and Operating Boundaries}
+
+\subsection{Main Multi-Turn Gains and Guardrail Validation on Qwen3.5-4B}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_regimes.pdf}
+  \caption{Preview-free multi-scale $2\times 2$ role-swap evaluation (0.8B--27B, 18,000 paired runs on \emph{BFCL v4}): (a) end-to-end accuracy across all five arms and (b) Path-B marginal seat upgrades and super-additive interaction $\Delta_{\text{inter}} = [(J,J)-(J,S)]-[(S,J)-(S,S)]$. Asterisks ($^*$) denote Holm--Bonferroni $p<0.05$ across $m=6$ scales (325 task clusters); ``\% lift'' reports single-seat share of $[(J,J)-\text{Standalone}]$.}
+  \label{fig:regimes}
+\end{figure}
+\noindent Table~\ref{tab:main} summarizes end-to-end performance and architectural ablations on Qwen3.5-4B across all 600 \emph{BFCL v4} runs. Placing 4B in its own Judge seats reaches 41.0\% vs.\ 35.8\% standalone (+5.2~pp, Holm $p=0.040$), capturing only a quarter of the full lift without an external prior. Single-model compute scaling reaches 43.8\% (4-sample execution-checked voting) and 46.8\% (4B-Thinking, 32k) yet stays fragile under multi-turn refusal bias (\texttt{miss\_func}: 20.0\% standalone, 30.7\% thinking). Pairing frozen 4B with an external System-1 Judge lifts accuracy to \textbf{55.7\%} (+19.8~pp, cluster $p<10^{-4}$) with \texttt{Jev} and \textbf{51.5\%} (+15.7~pp, cluster $p<10^{-4}$) with open-weights \texttt{Clef-27B}, peaking on mid-turn tool unlocking (\texttt{miss\_func}: 57.3\% / 53.3\%). Although $>$16k prompt truncation caps \texttt{Clef-27B} on \texttt{long\_context}, it matches \texttt{Jev} (54.3\% vs.\ 54.1\%) across all 567/600 runs within its 16k window.
+
+Decomposing the pipeline (Table~\ref{tab:main}) confirms two structural conclusions. First, unlike \emph{JEVal}'s soft-handoff LLM split~\cite{duan2026jeval}, \emph{Pure 1-Way} FSM-pinned continuation already adds +15.0 / +14.5~pp on weak-prior 4B; adding Stage-II gating (78\% fast-pass) and Stage-III $a_0$-retained arbitration lifts \texttt{Jev} by a further \textbf{+4.8~pp} over 1-Way ($p=0.038$; +1.2~pp on \texttt{Clef-27B}, and +3.2 / +1.3~pp over Entry-Only), while 1-step preview adds only 0.0 / +0.7~pp. Second, on the matched preview spine, removing native \texttt{tool\_choice}~\cite{zheng2024sglang} drops 10.0 / 9.5~pp (both Holm $p\le 0.0006$) as compliance collapses from 100.0\% to 32.8\% / 23.3\%, while exposing $a_0$ in Stage~I loses 7.2~pp on \texttt{Clef-27B} (Holm $p=0.00025$) and a directional 3.7~pp on \texttt{Jev} (cluster $p=0.061$, McNemar $p=0.030$)~\cite{kapetanovic2026anchoring}.
+
+\subsection{Multi-Scale Role Regimes, Behavioral Shifts, and Operating Boundaries}
+\noindent Sweeping the preview-free $2\times 2$ $\text{Nom.}\times\text{Arb.}\in\{\text{Self},\text{Jev}\}$ arms plus standalone baselines across 0.8B--27B (18,000 runs; Figure~\ref{fig:regimes}) reveals a sharp pre- vs.\ post-synthesis asymmetry: all scales suffer pre-execution refusal inertia on unlock turns, yet once candidates materialize, $\ge$4B self-arbitration narrows to 3--11~pp of \texttt{Jev}. Three regimes emerge: \textbf{(1) $\le$2B dual-seat synergy (0.8B--2B):} seats interact super-additively ($\Delta_{\text{inter}}=+21.2/+18.5$~pp, Holm $p=0.0003$), lifting 0.8B (36.3\%) past 4B standalone and 2B (48.0\%) past 9B (37.2\%); \textbf{(2) Mid-scale nomination-led gains (4B--9B):} \texttt{[Jev, Self]} captures \textbf{56\%--63\%} of lift (48.3\% / 49.0\%, with 9B synergy $\Delta_{\text{inter}}=+8.7$~pp, Holm $p=0.0014$, reaching 58.2\%); and \textbf{(3) Large-scale convergence (35B-A3B / 27B):} \texttt{[Jev, Self]} retains 69\% lift on 35B, while 27B \texttt{[Self, Jev]} hits 62.5\% at 1/11 API cost (64.7\% with both seats).
+
+Deterministic state-replay attribution explains how prefix control reshapes failure modes and boundaries. Standalone post-unlock refusals follow an inverted-U curve peaking at 9B (111/600 runs) as stronger in-context imitation amplifies conversational inertia~\cite{wan2026inertia}; external prefix guidance flattens this peak (111 to 13 on 9B) and lifts 4B (55.7\%) past standalone 35B-A3B (51.7\%). On 4B, outer decision failures drop sharply (refusals/empty turns $-$57\%, omitted tools/limits $-$37\%), while wrong parameter values/order remain flat (40\% of remaining fails, the largest residual bucket) and 89.1\%--91.4\% of scored failures retain recoverable prefixes---isolating step-local parameter grounding (plus \texttt{Clef-27B}'s 16k cap) as the inner bottleneck. Empirical audits confirm the zero-parameter left pole on \emph{ALFWorld}~\cite{shridhar2021alfworld} (pure Judge choice), whereas structural analysis predicts the right pole on 1--2-tool free-form coding (\emph{SWE-bench} archetype, standalone SLM synthesis), placing multi-tool APIs (\emph{BFCL v4}~\cite{patil2025bfcl}) in our sweet spot.
+
+% ==================== SECTION 5 ====================
+\section{Remaining Work Plan, Risks, and Mitigations}
+
+\noindent Building on external dev pilots, Spring 2027 spans three phases toward the \textbf{12 May 2027} thesis freeze and \textbf{17--19 May 2027} defence. \textbf{Phase~1 (Jan--Feb 2027)} runs single-pass held-out evaluations on external open-parameter stateful suites---keeping customer-service and dev-screened OS/database test splits 0\%-contact sealed while disclosing our enterprise \emph{WorkBench} (510-task) re-evaluation---plus 20--30-prefix dev oracle-unlocking probes to map domain boundaries without test tuning. \textbf{Phase~2 (Mar--Apr 2027)} adds Judge-only 16k head-tail windowing (preserving Executor KV caches), verifies engine-level FSM \texttt{tool\_choice} on a non-Qwen SLM family, and profiles latency--accuracy Pareto trade-offs including single-seat \texttt{[Judge, Self]} on $\ge$4B SLMs. \textbf{Phase~3 (Apr--May 2027)} integrates cross-domain and multi-scale results, packages reproducible state-replay scripts, and finalizes the thesis.
+
+Three operational risks are mitigated ahead of May: \emph{(i) domain dilution} on free-text dialogue or zero-parameter abort-sink tasks is bounded via dev prefix probes and deterministic suite fallbacks if simulators prove unstable; \emph{(ii) non-Qwen template variance and $>$16k overflow} are handled via engine-level FSM masks~\cite{zheng2024sglang} independent of chat templates and Judge-only head-tail truncation; and \emph{(iii) two-model latency and API/GPU contention} are controlled via parallel Stage-I entry, single-seat \texttt{[Judge, Self]} on 4B--35B SLMs, and local open-weights \texttt{Clef-27B} parity.
+
+\FloatBarrier
+% ==================== AI TOOL USAGE DISCLOSURE ====================
+\section*{AI Tool Usage Disclosure}
+{\footnotesize
+\noindent Generative AI assistants (OpenAI GPT, Anthropic Claude, and Google Gemini) were used during this project for (i)~AI-assisted programming, debugging, and plotting/typesetting scripts for the evaluation harness, (ii)~visual layout prototyping of architecture schematics, and (iii)~English language polishing and \LaTeX\ formatting of this report. Distinct from these workflow assistants, the \texttt{Qwen3.5}, \texttt{Jev}, and \texttt{Clef-27B} models reported in Sections~3--4 served solely as frozen experimental subjects under benchmark evaluation. All research formulation, experimental design, benchmark execution, statistical analyses, literature verification, and scientific conclusions were independently directed and verified by the author, who assumes full responsibility for the integrity and accuracy of this work.\par}
+
+% ==================== REFERENCES (NEURIPS / ICML / CVPR ABBRV STYLE) ====================
+\begin{thebibliography}{14}
+\fontsize{8.8}{10.0}\selectfont
+\setlength{\itemsep}{0.4pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{belcak2025}
+P.~Belcak, G.~Heinrich, S.~Diao, Y.~Fu, X.~Dong, S.~Muralidharan, Y.~C.~Lin, and P.~Molchanov.
+Small language models are the future of agentic AI.
+\emph{arXiv preprint arXiv:2506.02153}, 2025.
+
+\bibitem{lee2026localcua}
+W.~Lee and J.~Choi.
+Rethinking inference-time scaling in local computer-use agents: Failure modes and compute tradeoffs.
+\emph{arXiv preprint arXiv:2607.28573}, 2026.
+
+\bibitem{wan2026inertia}
+Y.~Wan, Z.~Cao, Z.~Zhang, Z.~Zeng, S.~Shen, C.~Meng, and L.~Zhu.
+Mitigating conversational inertia in multi-turn agents.
+In \emph{Proc.\ ICML}, 2026.
+
+\bibitem{gao2026agentcollab}
+W.~Gao, R.~Liu, X.~Wang, F.~Guo, S.~Yang, X.~Chen, H.-L.~Zhen, H.~Chen, W.~Lin, X.~Li, and Y.~Wang.
+AgentCollab: A self-evaluation-driven collaboration paradigm for efficient LLM agents.
+In \emph{Proc.\ EMNLP}, 2026.
+
+\bibitem{kang2026t1}
+M.~Kang, J.~Jeong, and J.~Cho.
+T1: Tool-integrated verification for test-time compute scaling in small language models.
+In \emph{Proc.\ ICLR}, 2026.
+
+\bibitem{shen2024aumi}
+W.~Shen, C.~Li, H.~Chen, M.~Yan, X.~Quan, H.~Chen, J.~Zhang, and F.~Huang.
+Small LLMs are weak tool learners: A multi-LLM agent.
+In \emph{Proc.\ EMNLP}, 2024.
+
+\bibitem{duan2026jeval}
+F.~Duan, J.~Lin, J.~Wang, J.~Xiang, J.~Wu, X.~Zhang, H.~Yan, S.~Wang, and Z.~Wei.
+General decision models: Benchmarking and insights beyond Jev.
+\emph{arXiv preprint arXiv:2610.03935}, 2026.
+
+\bibitem{kapetanovic2026anchoring}
+A.~Kapetanovi\'{c}, K.~Altwlkany, A.~Mer\'{c}ep, T.~\DJ{}uri\v{c}i\'{c}, and E.~Laci\'{c}.
+Anchoring bias in LLM-as-a-Judge systems: Prior scores compromise evaluation independence.
+In \emph{Proc.\ ACM CIKM}, 2026.
+
+\bibitem{ma2026dover}
+M.~Ma, J.~Zhang, F.~Yang, Y.~Kang, Q.~Lin, S.~Rajmohan, and D.~Zhang.
+DoVer: Intervention-driven auto debugging for LLM multi-agent systems.
+In \emph{Proc.\ ICLR}, 2026.
+
+\bibitem{hao2023toolkengpt}
+S.~Hao, T.~Liu, Z.~Wang, and Z.~Hu.
+ToolkenGPT: Augmenting frozen language models with massive tools via tool embeddings.
+In \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, 2023.
+
+\bibitem{fei2025nudging}
+Y.~Fei, Y.~Razeghi, and S.~Singh.
+Nudging: Inference-time alignment of LLMs via guided decoding.
+In \emph{Proc.\ ACL}, 2025.
+
+\bibitem{zheng2024sglang}
+L.~Zheng, L.~Yin, Z.~Xie, C.~Sun, J.~Huang, C.~H.~Yu, S.~Cao, C.~Kozyrakis, I.~Stoica, J.~E.~Gonzalez, C.~Barrett, and Y.~Sheng.
+SGLang: Efficient execution of structured language model programs.
+In \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, 2024.
+
+\bibitem{patil2025bfcl}
+S.~G.~Patil, H.~Mao, F.~Yan, C.~C.-J.~Ji, V.~Suresh, I.~Stoica, and J.~E.~Gonzalez.
+The Berkeley Function Calling Leaderboard (BFCL): From tool use to agentic evaluation of large language models.
+In \emph{Proc.\ ICML}, 2025.
+
+\bibitem{shridhar2021alfworld}
+M.~Shridhar, X.~Yuan, M.-A.~C\^{o}t\'{e}, Y.~Bisk, A.~Trischler, and M.~Hausknecht.
+ALFWorld: Aligning text and embodied environments for interactive learning.
+In \emph{Proc.\ ICLR}, 2021.
+
+\end{thebibliography}
+
+\end{document}

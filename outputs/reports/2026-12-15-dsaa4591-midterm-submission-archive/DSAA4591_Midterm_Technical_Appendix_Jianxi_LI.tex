@@ -1,0 +1,198 @@
+\documentclass[12pt,a4paper]{article}
+
+% Matching DSAA 4591 academic LaTeX style: A4, 2.5 cm margins, 12pt Times New Roman, single spacing
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.84]{Courier New}
+
+\usepackage{setspace}
+\singlespacing
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small Supplementary Technical Appendix \;\textbar\; \thepage}
+
+\titleformat{\section}{\normalfont\fontsize{13.5}{15.8}\selectfont\bfseries\color{black}}{Appendix \thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{6.5pt plus 1.5pt minus 1.5pt}{2.5pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{black}}{\thesubsection}{0.55em}{}
+\titlespacing*{\subsection}{0pt}{4.5pt plus 1pt minus 1pt}{1.5pt}
+
+\setlength{\parskip}{1.2pt plus 0.4pt minus 0.4pt}
+\setlength{\parindent}{1.2em}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\emergencystretch=1.5em
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\appendix
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\counterwithin{table}{section}
+\thispagestyle{plain}
+
+% ==================== HEADER BANNER ====================
+\noindent\rule{\textwidth}{1.3pt}
+\vspace{-4pt}
+\begin{center}
+  {\footnotesize\bfseries DSAA 4591 FINAL-YEAR PROJECT MILESTONE REPORT --- SUPPLEMENTARY TECHNICAL APPENDIX}\\[3pt]
+  {\fontsize{13.5}{16.5}\selectfont\bfseries Evaluation and Training Optimization of Agent Capabilities in Small Language Models under Resource-Constrained Environments}\\[4pt]
+  {\small
+    \textbf{Jianxi LI} (Student ID: 50013394) $\;\cdot\;$ Prime Supervisor: \textbf{Prof.\ Xiaowen CHU} $\;\cdot\;$ DSA Thrust, HKUST(GZ) $\;\cdot\;$ 15 Dec 2026
+  }
+\end{center}
+\vspace{-6pt}
+\noindent\rule{\textwidth}{0.7pt}
+\vspace{4pt}
+
+\noindent\emph{Scope Note.} This standalone supplementary document records the complete mathematical operator specifications, decoding-interface constraints, statistical testing procedures (Appendix~A), and granular per-subset, role-swap, failure-attribution, and domain-boundary measurements (Appendix~B) underlying Sections~3 and~4 of the main 6-page Milestone Report.
+
+% ==================== APPENDIX A ====================
+\section{Formal Operator Definitions, Decoding Masks, and Attribution Protocol}
+
+\subsection{Autoregressive Prefix--Continuation Factorization and Manifold Invariance}
+\noindent At multi-turn interaction step $t$, the agent observes an append-only history $s_t$ comprising system instructions, $K$ typed tool schemas, and prior dialogue and tool observations, and selects an action $a_t = (\phi_t, \theta_t)$ over the augmented discrete option space $\mathcal{A}_t = \{\text{tool}_1, \dots, \text{tool}_K\} \cup \{\text{ASK}, \text{COMPLETE}\}$. Because the discrete function or response-mode choice $\phi_t \in \mathcal{A}_t$ physically precedes its parameter or dialogue continuation $\theta_t$ on the autoregressive output stream (e.g., \texttt{\{"name":} $\phi_t$\texttt{, "args":}), the joint action distribution factorizes exactly as:
+\begin{equation}
+P(a_t \mid s_t) = P(\phi_t, \theta_t \mid s_t) = \underbrace{P(\phi_t \mid s_t)}_{\text{Prefix Decision (Judge } J\text{)}} \cdot \underbrace{P(\theta_t \mid s_t, \phi_t)}_{\text{Prefix-Conditioned Continuation (Executor } E\text{)}}.
+\end{equation}
+Enforcing $\Phi_t = \phi_t$ strictly via finite-state grammar masks~\cite{zheng2024sglang} tilts only the discrete prefix distribution while sampling continuations natively from $P_E(\theta_t \mid s_t, \Phi_t = \phi_t)$ without rewriting $s_t$ or splicing heterogeneous model text into conversation history~\cite{fei2025nudging}. Replacing a one-way cascade $q_J(\phi_t \mid s_t)\,P_E(\theta_t \mid s_t, \phi_t)$ with our guarded composition $a_t = (f_{\mathrm{III}} \circ f_{\mathrm{II}} \circ f_{\mathrm{I}})(s_t)$ prevents forced-prefix semantic mismatch~\cite{duan2026jeval} and prior-output anchoring~\cite{kapetanovic2026anchoring}.
+
+\subsection{Stage-by-Stage Statistical Specifications ($f_{\mathrm{I}}, f_{\mathrm{II}}, f_{\mathrm{III}}$)}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Stage~I --- Parallel Entry and Isolated Prefix Nomination ($f_{\mathrm{I}}$):}
+  \[
+    f_{\mathrm{I}}(s_t; E, J) = (a_0, q_t), \quad a_0 = (\phi_0, \theta_0) \sim P_E(\cdot \mid s_t), \quad q_t(\phi) = P_J(\phi \mid s_t) \;\;\forall \phi \in \mathcal{A}_t.
+  \]
+  Executor $E$ samples its unconstrained proposal $a_0$ under \texttt{tool\_choice}\allowbreak\texttt{="auto"}, while temperature-calibrated $q_t \in \Delta(\mathcal{A}_t)$ enforces strict conditional independence $q_t(\phi \mid s_t, a_0) \equiv P_J(\phi \mid s_t)$ (0 characters of $a_0$ exposed to $J$). Statistically, $q_t$ injects an external prefix prior immune to $E$'s self-imitation refusal inertia~\cite{wan2026inertia} and free of anchoring on $\phi_0$~\cite{kapetanovic2026anchoring}.
+
+  \item \textbf{Stage~II --- Prefix Agreement and Confidence-Cliff Gate ($f_{\mathrm{II}}$):}
+  Ordering discrete prefixes descending by $q_t(\phi_{(1)}) \ge q_t(\phi_{(2)}) \ge \dots$, define the top-$m$ cumulative mass $M_m(q_t) = \sum_{r=1}^{m} q_t(\phi_{(r)})$ ($m_{\max}=3$) and adjacent probability gaps $\Delta_r = q_t(\phi_{(r)}) - q_t(\phi_{(r+1)})$. The gate outputs:
+  \[
+    f_{\mathrm{II}}(a_0, q_t) =
+    \begin{cases}
+      \varnothing, & \text{if } M_{m_{\max}}(q_t) < \tau_{\text{mass}} \;\lor\; \phi_0 \simeq \phi_{(1)}, \\
+      \{\phi_{(1)}, \dots, \phi_{(m^*)}\}, & \text{otherwise } (1 \le m^* \le m_{\max}),
+    \end{cases}
+  \]
+  where $\phi_0 \simeq \phi_{(1)}$ denotes prefix-family equivalence (identical tool name or both in $\{\text{ASK},\allowbreak \text{COMPLETE}\}$) and $m^*$ truncates candidate prefixes at the sharpest cliff $\Delta_{m^*} \ge \tau_{\text{cliff}}$. Flat, low-certainty Judge priors therefore never override valid Executor proposals.
+
+  \item \textbf{Stage~III --- Prefix-Pinned Continuation and Unlabeled Arbitration ($f_{\mathrm{III}}$):}
+  If $\mathcal{E}_t = \varnothing$, $f_{\mathrm{III}}$ returns $a_t = a_0$ immediately (0 regeneration overhead). Otherwise, for each $\phi \in \mathcal{E}_t$, serving-layer FSM constraints~\cite{zheng2024sglang} clamp $\Phi = \phi$ with 100\% syntactic compliance:
+  \begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+    \item \emph{Parameterized tools:} \texttt{tool\_choice}~$= \phi$, sampling $\hat{\theta}_\phi \sim P_E(\Theta \mid s_t, \Phi=\phi)$;
+    \item \emph{Zero-argument tools:} empty-argument direct emission \texttt{\{\}} (0 SLM decoding tokens);
+    \item \emph{Dialogue modes (\texttt{ASK}/\texttt{COMPLETE}):} \texttt{tool\_choice}\allowbreak\texttt{="none"} over untouched $s_t$.
+  \end{itemize}
+  All continuations share 100\% KV-cache prefix reuse on untouched $s_t$ with zero injected user turns. Retaining $a_0$ inside $\mathcal{C}_t = \operatorname{dedup}\bigl(\{a_0\} \cup \{(\phi, \hat{\theta}_\phi) : \phi \in \mathcal{E}_t\}\bigr)$ and applying a deterministic provenance-stripping permutation $\pi_t$, Judge $J$ selects:
+  \[
+    a_t = a^* = \arg\max_{c \in \pi_t(\mathcal{C}_t)} P_J\bigl(c \mid s_t, \pi_t(\mathcal{C}_t)\bigr) \qquad \bigl(\text{tie or } |\mathcal{C}_t|=1 \Rightarrow a_0\bigr).
+  \]
+  Arbitrating over completed $(\phi, \hat{\theta}_\phi)$ actions blocks forced prefixes whose filled parameters expose missing context~\cite{duan2026jeval}. At the two structural boundary limits, zero-parameter commands satisfy $H_E(\Theta \mid s_t, \phi)=0$ (leaving zero continuation tokens and degenerating to pure Judge choice), whereas single-tool free-form coding ($K\le 2$) concentrates uncertainty in $\Theta$ and reverts to standalone Executor synthesis.
+\end{enumerate}
+
+\subsection{Cluster-Paired Statistical Testing and Deterministic State-Replay Attribution}
+\noindent Our \emph{BFCL v4}~\cite{patil2025bfcl} evaluation constructs 600 stateful multi-turn runs (150 each on \texttt{base}, \texttt{miss\_func}, \texttt{miss\_param}, and \texttt{long\_context}) by evaluating all 325 unique task clusters (with a strict 311-run zero-contact sensitivity slice excluding all clusters overlapping prior calibration or trace inspection, where Proposed achieves 180/311 = 57.9\% on \texttt{Jev} and 176/311 = 56.6\% on \texttt{Clef-27B} vs.\ 130/311 = 41.8\% standalone, +16.1 / +14.8~pp) across 1--3 fixed decoding seeds to stabilize trajectory variance. All pairwise tests aggregate by task cluster (325 on 600 runs; 171 on 311) via 20,000 Monte Carlo sign-flip permutations (exact $2^m$ when $\le$16 clusters differ); multi-scale $2\times 2$ interaction tests across $m=6$ model scales apply Holm--Bonferroni family-wise error control ($\alpha=0.05$). To avoid subjective LLM-judge noise and the 57.6\%--66.7\% inconclusive rate of soft-text replay~\cite{ma2026dover}, deterministic state replay couples \emph{BFCL v4}'s programmatic AST and environment-state checkers with deep-copied state snapshots to partition every failed trajectory into four mutually exclusive behavioral buckets (\emph{Refusal \& Empty Turns}, \emph{Omitted Tools \& Limits}, \emph{Unneeded Writes}, and \emph{Wrong Params / Order}) and replays ground-truth suffixes from intermediate states to measure exact prefix recoverability.
+
+% ==================== APPENDIX B ====================
+\clearpage
+\section{Granular Empirical, Role-Swap, Failure-Shift, and Boundary Data}
+
+\subsection{Per-Subset Multi-Turn Accuracy on Qwen3.5-4B}
+\noindent Table~\ref{tab:subsets} details the four-subset breakdown across all 600 \emph{BFCL v4} multi-turn runs on frozen Qwen3.5-4B. Gains over standalone 4B are positive on every subset for \texttt{Jev} and peak on mid-turn tool unlocking (\texttt{miss\_func}: +37.3~pp on \texttt{Jev}, +33.3~pp on \texttt{Clef-27B}). While \texttt{Clef-27B} is capped on \texttt{long\_context} (44.0\%) by $>$16k prompt truncation, it matches \texttt{Jev} across the 567/600 runs within its 16k window (54.3\% vs.\ 54.1\%).
+
+\begin{table}[!ht]
+\centering
+\caption{Per-subset multi-turn accuracy (\%, 150 runs per subset) and overall accuracy (/600 runs, 325 task clusters) on frozen Qwen3.5-4B.}
+\label{tab:subsets}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabularx}{\textwidth}{Y C{1.45cm} C{1.75cm} C{1.85cm} C{1.9cm} C{2.25cm}}
+\toprule
+\textbf{Configuration (Frozen Qwen3.5-4B)} & \textbf{\texttt{base}} & \textbf{\texttt{miss\_func}} & \textbf{\texttt{miss\_param}} & \textbf{\texttt{long\_ctx}} & \textbf{Overall (/600)} \\
+\midrule
+Standalone Qwen3.5-4B & 46.0\% & 20.0\% & 30.7\% & 46.7\% & 35.8\% (215) \\
+4B Self-Judged (4B in Stages I \& III) & 48.7\% & 34.7\% & 31.3\% & 49.3\% & 41.0\% (246) \\
+4B 4-Sample Execution-Checked Voting & 57.3\% & 26.0\% & 38.7\% & 53.3\% & 43.8\% (263) \\
+4B-Thinking (32k reasoning budget) & 62.0\% & 30.7\% & 39.3\% & 55.3\% & 46.8\% (281) \\
+\midrule
+Proposed + \texttt{Clef-27B} (open-weights, 16k) & \textbf{62.7\%} & 53.3\% & \textbf{46.0\%} & 44.0\%$^{\dagger}$ & 51.5\% (309)$^{\dagger}$ \\
+\textbf{Proposed + \texttt{Jev} (commercial)} & 61.3\% & \textbf{57.3\%} & 41.3\% & \textbf{62.7\%} & \textbf{55.7\% (334)} \\
+\bottomrule
+\multicolumn{6}{l}{\scriptsize $^{\dagger}$Within its 16k context window (567/600 non-truncated runs), \texttt{Clef-27B} achieves 54.3\% vs.\ 54.1\% for \texttt{Jev}.}
+\end{tabularx}
+\end{table}
+
+\subsection{Step-Level $2\times 2$ Role-Swap Mechanisms Across 0.8B--27B}
+\noindent Across all six Qwen3.5 scales (0.8B--27B; 600 runs/arm $\times$ 5 arms [4 seat cells + standalone] = 18,000 paired runs under the preview-free 3-stage protocol, zero preview probes), step observables explain the three regimes:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.4pt,topsep=1pt]
+  \item \textbf{Pre- vs.\ Post-Synthesis Asymmetry:} On refusal unlock turns, SLM self-nomination (\texttt{[Self, Self]}) hits new tools on only 4.3\% (0.8B), 0.0\% (2B), 33.7\% (4B), 40.9\% (9B), 52.2\% (35B), and 6.7\% (27B), vs.\ 59.3\%, 70.9\%, 79.8\%, 83.7\%, 65.7\%, and 43.3\% under \texttt{Jev}. Once candidates materialize, $\ge$4B self-arbitration (\texttt{[Jev, Self]}) wins 58.2\%, 56.7\%, 58.0\%, and 55.0\%---within 3.3--11.3~pp of \texttt{Jev} (67.9\%, 67.9\%, 63.5\%, 58.2\%)---vs.\ a 34--40~pp gap on $\le$2B (52.0\% vs.\ 86.1\%; 41.2\% vs.\ 81.5\%). Dropping 1-step preview causes no significant loss on \texttt{[Jev, Jev]} (+5.2~pp on 0.8B, Holm $p=0.020$; weak local \texttt{[Jev, Self]} dips 0.7--3.2~pp without execution-error cues).
+  \item \textbf{Regime~I (2B Dual-Seat Division):} Nomination alone (\texttt{[Jev, Self]}) cuts post-unlock refusals 59$\to$16 ($-$43) yet leaves 84 step-limit loops (from 124) and raises unneeded writes (28$\to$57); adding arbitration (\texttt{[Jev, Jev]}) slashes loops 84$\to$21 ($-$63) and writes 57$\to$21 ($-$36), yielding $\Delta_{\text{inter}}=+18.5$~pp ($+21.2$~pp on 0.8B, Holm $p=0.0003$; 0.8B 36.3\%, 2B 48.0\%).
+  \item \textbf{Regime~II (9B Silent-Arbitration Puzzle):} Arbitration alone (\texttt{[Self, Jev]}) stalls at 37.5\% as self-nomination opens only 429 candidate sets (93/600 refusals), whereas \texttt{[Jev, Self]} opens 1,488 ($3.5\times$), cuts refusals to 41 ($-$52; 13 under \texttt{[Jev, Jev]}), and hits 49.0\% (+11.5~pp, Holm $p=0.0003$; 56\% lift, $\Delta_{\text{inter}}=+8.7$~pp, Holm $p=0.0014$; 63\% lift on 4B at 48.3\%).
+  \item \textbf{Regime~III (35B-A3B / 27B Convergence):} On 35B-A3B, \texttt{[Jev, Self]} reaches 58.0\% (69\% lift vs.\ 60.8\% full). On 27B, \texttt{[Self, Jev]} hits 375/600 (62.5\%, 62\% lift) vs.\ 358/600 (59.7\%, Holm $p=0.35$) for \texttt{[Jev, Self]}---tying \texttt{miss\_func} (84 vs.\ 84) while leading \texttt{miss\_param} (86 vs.\ 77) and \texttt{base+long\_ctx} (205 vs.\ 197) at 1/11 API cost (\$0.20 vs.\ \$2.14; 388/600 = 64.7\% full).
+\end{itemize}
+
+\subsection{Exhaustive Failure-Mode Shifts, Suffix Replay, and Cross-Environment Slot Audits}
+\noindent Across 0.8B--27B, standalone post-unlock refusals (/600 runs) follow an inverted-U curve---44 (0.8B), 55 (2B), 74 (4B), \textbf{111 (9B)}, 60 (35B-A3B), and 45 (27B)---confirming stronger in-context refusal imitation at mid-scales~\cite{wan2026inertia}. Preview-free \texttt{Jev} prefix guidance flattens this curve to 10, 13, 14, \textbf{13}, 18, and 14 (24, 16, 20, 41, 23, and 29 under single-seat \texttt{[Jev, Self]}; 23 on 4B \texttt{Clef-27B}). Table~\ref{tab:failures} details the exhaustive 600-run failure partition on frozen Qwen3.5-4B (main preview-free protocol). Ground-truth suffix replay confirms \textbf{89.1\%} (\texttt{Jev}, $n=266$) and \textbf{91.4\%} (\texttt{Clef-27B}, $n=279$, excl.\ 12 aborts) of scored failed runs preserve clean/reconcilable state prefixes (8.6\% / 8.2\% poisoned early; 2.3\% / 0.4\% holdout-abstain), isolating step-local SLM argument grounding as the residual ceiling.
+
+\begin{table}[!ht]
+\centering
+\caption{Exhaustive 600-run behavioral failure partition on frozen Qwen3.5-4B (Pass + 4 mutually exclusive failure buckets $\equiv$ 600).}
+\label{tab:failures}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabularx}{\textwidth}{Y C{0.90cm} C{1.82cm} C{1.82cm} C{1.58cm} C{2.32cm}}
+\toprule
+\textbf{Configuration (Qwen3.5-4B)} & \textbf{Pass} & \textbf{Refusal / Empty} & \textbf{Omitted / Limits} & \textbf{Unneeded Writes} & \textbf{Wrong Params / Order} \\
+\midrule
+Standalone 4B & 215 & 122 & 123 & 27 & 113 \\
+4B 4-Sample Exec.-Checked Voting & 263 & 93 & 90 & 45 & 109 \\
+Entry-Only (I--II + \texttt{Jev}, w/o III) & 315 & 77 & 69 & 14 & 125 \\
+Proposed + \texttt{Clef-27B} & 309 & 60 & 108$^{*}$ & 34 & 89 \\
+\textbf{Proposed + \texttt{Jev} (Main 3-Stage)} & \textbf{334} & \textbf{52 ($-$57\%)} & \textbf{78 ($-$37\%)} & 30 & \textbf{106 (40\% fail)} \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^{*}$Includes 12 unscored 16k-window context-overflow aborts on \texttt{Clef-27B}; Entry-Only (+\texttt{Jev}) raises wrong params (113$\to$125) without Stage-III retention.}
+\end{tabularx}
+\end{table}
+
+Empirical slot audits and schema analysis delineate the operating domain: (1) \textbf{Left Pole (\emph{ALFWorld}~\cite{shridhar2021alfworld}, empirical audit):} 100\% of 1,999 legal commands are pre-enumerated strings leaving \textbf{0 open parameter slots}, reducing hard-locked SLM execution to copy-conversion while soft prompts drop compliance to 25\%--29\%; (2) \textbf{Target Operating Zone (\emph{BFCL v4}~\cite{patil2025bfcl}, empirical audit):} 8--100+ typed tools where 99.8\%+ of guided calls require frozen 4B to independently synthesize non-empty structured JSON ($\sim$1.85 slots/call, 618--729 distinct tool signatures, 0 Judge argument characters), yielding +15.7 to +19.8~pp gains; and (3) \textbf{Right Pole (\emph{SWE-bench} archetype, structural prediction):} 1--2 universal shell/edit tools (\texttt{bash}, \texttt{str\_replace}) offer minimal prefix narrowing, leaving multi-line code synthesis on the standalone SLM ceiling.
+
+\FloatBarrier
+\begin{thebibliography}{8}
+\fontsize{8.5}{9.6}\selectfont
+\setlength{\itemsep}{0.3pt}
+\setlength{\parskip}{0pt}
+\bibitem{wan2026inertia} Y.~Wan, Z.~Cao, Z.~Zhang, Z.~Zeng, S.~Shen, C.~Meng, and L.~Zhu. Mitigating conversational inertia in multi-turn agents. In \emph{Proc.\ ICML}, 2026.
+\bibitem{duan2026jeval} F.~Duan, J.~Lin, J.~Wang, J.~Xiang, J.~Wu, X.~Zhang, H.~Yan, S.~Wang, and Z.~Wei. General decision models: Benchmarking and insights beyond Jev. \emph{arXiv preprint arXiv:2610.03935}, 2026.
+\bibitem{kapetanovic2026anchoring} A.~Kapetanovi\'{c}, K.~Altwlkany, A.~Mer\'{c}ep, T.~\DJ{}uri\v{c}i\'{c}, and E.~Laci\'{c}. Anchoring bias in LLM-as-a-Judge systems: Prior scores compromise evaluation independence. In \emph{Proc.\ ACM CIKM}, 2026.
+\bibitem{ma2026dover} M.~Ma, J.~Zhang, F.~Yang, Y.~Kang, Q.~Lin, S.~Rajmohan, and D.~Zhang. DoVer: Intervention-driven auto debugging for LLM multi-agent systems. In \emph{Proc.\ ICLR}, 2026.
+\bibitem{fei2025nudging} Y.~Fei, Y.~Razeghi, and S.~Singh. Nudging: Inference-time alignment of LLMs via guided decoding. In \emph{Proc.\ ACL}, 2025.
+\bibitem{zheng2024sglang} L.~Zheng, L.~Yin, Z.~Xie, C.~Sun, J.~Huang, C.~H.~Yu, S.~Cao, C.~Kozyrakis, I.~Stoica, J.~E.~Gonzalez, C.~Barrett, and Y.~Sheng. SGLang: Efficient execution of structured language model programs. In \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, 2024.
+\bibitem{patil2025bfcl} S.~G.~Patil, H.~Mao, F.~Yan, C.~C.-J.~Ji, V.~Suresh, I.~Stoica, and J.~E.~Gonzalez. The Berkeley Function Calling Leaderboard (BFCL): From tool use to agentic evaluation of large language models. In \emph{Proc.\ ICML}, 2025.
+\bibitem{shridhar2021alfworld} M.~Shridhar, X.~Yuan, M.-A.~C\^{o}t\'{e}, Y.~Bisk, A.~Trischler, and M.~Hausknecht. ALFWorld: Aligning text and embodied environments for interactive learning. In \emph{Proc.\ ICLR}, 2021.
+\end{thebibliography}
+
+\end{document}

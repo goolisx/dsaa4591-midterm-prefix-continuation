@@ -1,0 +1,169 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.84]{Courier New}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+
+\DeclareFontShape{OT1}{cmr}{m}{n}{<->cmr10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{boxedge}{HTML}{64748B}
+\definecolor{boxcool}{HTML}{FAFBFD}
+\definecolor{obsfill}{HTML}{E2E8F0}
+\definecolor{slate}{HTML}{334155}
+\definecolor{slatefill}{HTML}{F8FAFC}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{navyfill}{HTML}{EFF4FB}
+\definecolor{rust}{HTML}{9A3412}
+\definecolor{rustfill}{HTML}{FFF5EB}
+\definecolor{forest}{HTML}{166534}
+\definecolor{forestfill}{HTML}{ECFDF5}
+
+\tikzset{
+  typesize/.style={font=\fontsize{#1}{#1}\selectfont},
+  frame shape/.style={rounded corners=2.5pt},
+  frame edge/.style={frame shape,draw=boxedge,line width=0.65pt},
+  standard/.style={line width=0.68pt},
+  heavy/.style={line width=0.78pt},
+  fine/.style={line width=0.45pt},
+  isolation/.style={fine,draw=slate,dash pattern=on 2pt off 1.5pt},
+  variable node/.style={standard,circle,minimum size=17.5pt,draw=ink,fill=white,
+                   text=ink,typesize=8.2pt},
+  conditioning/.style={circle,minimum size=11.5pt,line width=0.6pt,
+                       draw=ink,fill=obsfill,text=ink,typesize=6.8pt},
+  operator/.style 2 args={standard,rectangle,rounded corners=1.4pt,
+                          minimum width=#2,minimum height=18pt,
+                          draw=#1,fill=#1fill,text=#1,typesize=8.0pt},
+  stripe/.style={path picture={
+    \fill[rust,sharp corners] ([xshift=.5\pgflinewidth]path picture bounding box.south west)
+      rectangle ++(1.8pt,18pt);
+  }},
+  wire/.style={standard,draw=#1,rounded corners=1.8pt},
+  wire/.default=ink,
+  arrow/.style={wire=#1,-{Stealth[length=3.6pt,width=2.8pt]}},
+  arrow/.default=ink,
+  fast pass/.style={arrow=forest,heavy},
+  legend text/.style={anchor=west,typesize=7.3pt,
+                      execute at begin node={\vphantom{($\mathcal{E}_t$)}}}
+}
+
+\newcommand{\functionbox}[3]{%
+  \draw[frame edge,fill=boxcool] (#1,17.5) rectangle (#2,90.0);
+  \node[anchor=north west,typesize=8.2pt,text=ink] at ({#1+4.2},86.4) {#3};
+}
+\newcommand{\portdot}[2]{\fill[#1] (#2) circle[radius=1.25pt];}
+
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,inner sep=0pt,outer sep=0pt,text=ink]
+  \path[use as bounding box] (0,0) rectangle (449.5,92.0);
+
+  \functionbox{27.0}{95.0}{$f_{\mathrm{I}}$}
+  \functionbox{109.0}{174.0}{$f_{\mathrm{II}}$}
+  \functionbox{188.0}{422.5}{$f_{\mathrm{III}}$}
+
+  \node[variable node,fill=obsfill] (st) at (10.25,50.5) {$s_t$};
+  \draw[arrow,shorten >=1.1pt] (19.0,50.5) -- (27.0,50.5);
+  \draw[wire] (27.0,50.5) -- (32.5,50.5);
+  \portdot{ink}{27.0,50.5}
+
+  \node[operator={slate}{23pt}] (e1) at (49.0,66.5) {$E_{\mathrm{auto}}$};
+  \node[variable node] (a0) at (80.25,66.5) {$a_0$};
+  \draw[arrow=slate] (32.5,50.5) |- (37.5,66.5);
+  \draw[arrow] (60.5,66.5) -- (71.5,66.5);
+  \draw[wire=slate] (89.0,66.5) -- (95.0,66.5);
+
+  \draw[isolation] (35.5,50.5) -- (91.5,50.5);
+  \node[typesize=6.8pt,text=slate,fill=boxcool,inner xsep=2.2pt]
+    at (63.5,50.5) {$a_0 \perp J_{\mathrm{nom}}$};
+
+  \node[operator={navy}{23pt}] (j1) at (49.0,34.5) {$J_{\mathrm{nom}}$};
+  \node[variable node] (qt) at (80.25,34.5) {$q_t$};
+  \draw[arrow=navy] (32.5,50.5) |- (37.5,34.5);
+  \draw[arrow] (60.5,34.5) -- (71.5,34.5);
+  \draw[wire=navy] (89.0,34.5) -- (95.0,34.5);
+  \portdot{ink}{32.5,50.5}
+
+  \draw[arrow=slate,shorten >=1.1pt] (95.0,66.5) -- (109.0,66.5);
+  \node[typesize=7.2pt,text=slate] at (102.0,72.5) {$a_0$};
+  \portdot{slate}{95.0,66.5}
+  \portdot{slate}{109.0,66.5}
+  \draw[arrow=navy,shorten >=1.1pt] (95.0,34.5) -- (109.0,34.5);
+  \node[typesize=7.2pt,text=navy] at (102.0,28.5) {$q_t$};
+  \portdot{navy}{95.0,34.5}
+  \portdot{navy}{109.0,34.5}
+
+  \node[operator={rust}{25pt}] (cliff) at (133.0,48.0) {$\mathrm{Cliff}$};
+  \node[variable node] (et) at (162.25,48.0) {$\mathcal{E}_t$};
+  \draw[wire=slate] (109.0,66.5) -- (114.5,66.5);
+  \draw[wire=slate] (114.5,66.5) |- (174.0,73.5);
+  \draw[arrow=slate] (114.5,66.5) |- (120.5,52.5);
+  \portdot{slate}{114.5,66.5}
+  \draw[arrow=navy] (109.0,34.5) -- (114.5,34.5) |- (120.5,43.5);
+  \draw[arrow] (145.5,48.0) -- (153.5,48.0);
+  \draw[wire=rust] (171.0,48.0) -- (174.0,48.0);
+
+  \draw[arrow=slate,shorten >=1.1pt] (174.0,73.5) -- (188.0,73.5);
+  \node[typesize=7.2pt,text=slate] at (181.0,78.8) {$a_0$};
+  \portdot{slate}{174.0,73.5}
+  \portdot{slate}{188.0,73.5}
+  \draw[arrow=rust,shorten >=1.1pt] (174.0,48.0) -- (188.0,48.0);
+  \node[typesize=7.2pt,text=rust] at (181.0,42.0) {$\mathcal{E}_t$};
+  \portdot{rust}{174.0,48.0}
+  \portdot{rust}{188.0,48.0}
+
+  \node[operator={slate}{29pt},stripe] (efsm) at (222.0,54.0)
+    {\hspace{1.2pt}$E_{\color{rust}\Phi=\phi}$};
+  \node[conditioning] (stpin) at (222.0,33.5) {$s_t$};
+  \node[variable node] (theta) at (255.25,54.0) {$\hat{\theta}_\phi$};
+  \node[operator={rust}{28pt}] (poolop) at (288.0,54.0) {$\pi_t \circ \cup$};
+  \node[variable node] (ct) at (320.75,54.0) {$\tilde{\mathcal{C}}_t$};
+  \node[operator={navy}{23pt}] (j2) at (351.0,54.0) {$J_{\mathrm{arb}}$};
+  \node[variable node] (astar) at (380.25,54.0) {$a^*$};
+  \node[operator={forest}{22pt}] (mux) at (408.0,54.0) {$\mathrm{Mux}$};
+
+  \draw[arrow=slate] (188.0,73.5) -- (408.0,73.5) -- (408.0,63.0);
+  \draw[arrow=slate] (288.0,73.5) -- (288.0,63.0);
+  \portdot{slate}{288.0,73.5}
+  \draw[wire=rust] (188.0,48.0) -- (194.0,48.0);
+  \draw[arrow=rust] (194.0,48.0) |- (207.5,54.0);
+  \node[typesize=6.3pt,text=rust] at (197.8,64.8)
+    {\thickmuskip=1mu$\phi\in\mathcal{E}_t$};
+  \draw[fast pass] (194.0,48.0) -- (194.0,22.5) -- (408.0,22.5) -- (408.0,45.0);
+  \portdot{rust}{194.0,48.0}
+  \node[typesize=7.3pt,text=forest,fill=boxcool,inner xsep=3pt]
+    at (318.0,22.5) {$\mathcal{E}_t=\varnothing \Rightarrow a_0$};
+
+  \draw[arrow] (222.0,39.25) -- (222.0,45.0);
+  \draw[arrow] (236.5,54.0) -- (246.5,54.0);
+  \draw[arrow] (264.0,54.0) -- (274.0,54.0);
+  \draw[arrow] (302.0,54.0) -- (312.0,54.0);
+  \draw[arrow] (329.5,54.0) -- (339.5,54.0);
+  \draw[arrow] (362.5,54.0) -- (371.5,54.0);
+  \draw[arrow] (389.0,54.0) -- (397.0,54.0);
+  \draw[wire] (419.0,54.0) -- (422.5,54.0);
+
+  \draw[arrow] (422.5,54.0) -- (431.0,54.0);
+  \portdot{ink}{422.5,54.0}
+  \node[variable node,heavy] (at) at (439.75,54.0) {$a_t$};
+  \draw[ink,fine] (at.center) circle[radius=14.7pt/2];
+
+  \matrix[column sep=14.6pt] at (224.75,5.5) {
+    \draw[standard,ink,fill=obsfill] (0,0) circle[radius=3.1pt];
+    \node[legend text] at (6.2,0) {Observed $s_t$}; &
+    \draw[standard,ink,fill=white] (0,0) circle[radius=3.1pt];
+    \node[legend text] at (6.2,0) {Variable}; &
+    \draw[standard,slate,fill=slatefill] (-3.1,-3.1) rectangle (3.1,3.1);
+    \node[legend text] at (6.2,0) {Executor $E$}; &
+    \draw[standard,navy,fill=navyfill] (-3.1,-3.1) rectangle (3.1,3.1);
+    \node[legend text] at (6.2,0) {Judge $J$}; &
+    \draw[standard,rust,fill=rustfill] (-3.1,-3.1) rectangle (3.1,3.1);
+    \node[legend text] at (6.2,0) {Gate / Pool Op}; &
+    \draw[fast pass] (0,0) -- (11,0);
+    \node[legend text] at (14.1,0) {Fast-Pass ($\mathcal{E}_t=\varnothing$)}; \\
+  };
+\end{tikzpicture}
+\end{document}
